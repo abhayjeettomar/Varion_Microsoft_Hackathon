@@ -1,0 +1,19 @@
+{
+  "name": "varion-network-intrusion-console",
+  "version": "1.0.0",
+  "description": "Varion - Network Intrusion Console for SOC Teams",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve -l 3000 .",
+    "start": "npx serve -l 3000 ."
+  },
+  "keywords": [
+    "soc",
+    "security",
+    "intrusion-detection",
+    "varion",
+    "microsoft-hackathon"
+  ],
+  "author": "Atharva Purohit",
+  "license": "MIT"
+}
