@@ -1,67 +1,101 @@
-# Varion — Network Intrusion Console
+# Varion — Network Intrusion Detection Console (SOC)
 **Microsoft Hackathon Project** | Active Branch: `AtharvaPurohit`
 
-Varion is a high-fidelity Security Operations Center (SOC) web application built for real-time network intrusion monitoring, machine learning alert triage, automated incident response, and classifier diagnostics.
+Varion is an enterprise Security Operations Center (SOC) web application built with **React, Vite, TypeScript, Tailwind CSS, and React Router**. Security analysts use Varion to triage machine learning-classified network intrusion alerts and take coordinated response actions.
+
+> [!IMPORTANT]
+> **Strict Operational Constraint:** The system **NEVER auto-blocks traffic** — all actions require explicit human analyst review and authorization.
 
 ---
 
-## 🚀 Key Features & Views
+## 🛠️ Tech Stack & Architecture
 
-### 1. Alert Feed (Dashboard)
-- **Real-Time SOC Metrics**: 4 key indicator cards (Alerts today: `247`, Precision: `91.4%`, Recall: `87.9%`, False Positive Rate: `2.8%`).
-- **Interactive Intrusion Table**: Live table with severity pills (High, Medium, Low), source/destination IP routing, attack classification, confidence progress bars, timestamps, and status tags (`New`, `Reviewing`, `Dismissed`, `Escalated`).
-- **Live Search & Filter**: Filter by severity, status, or search IP and attack type dynamically.
-- **Export to CSV**: Instant one-click CSV export of all alerts.
-- **Simulate Alert**: Inject live simulated intrusions into the feed with updated counters.
-
-### 2. Alert Detail View
-- **Alert Telemetry Header**: Inspect deep alert metadata (`Alert #A-20482`, `Port scan · 192.168.1.44 → 10.0.0.12`).
-- **Source & Port Diagnostics**: Source IP, destination IP, protocols/ports (`TCP / 22, 80, 443, 3389 sequential`), predicted type, and confidence score.
-- **Top Contributing Features**: Dynamic progress bars representing feature importance (Unique ports touched, Connection rate, Packet size variance).
-- **Interactive Action Buttons**:
-  - `Escalate`: Transitions directly to Incident Report prefilled with alert telemetry.
-  - `Mark false positive`: Updates alert status to Dismissed with audit logging.
-  - `Add note`: Opens a modal dialog to append analyst notes to the live timeline.
-  - `View past activity`: Slide-over modal showing historical IP network telemetry.
-
-### 3. Create Incident Report View
-- **Form Controls**: Incident title, linked alert badge, priority dropdown (`Critical`, `High`, `Medium`, `Low`), assignee dropdown (e.g. `Tier 2 — network team`), and analyst notes textarea.
-- **Advisory Banner**: `⚠️ Submitting notifies the network team but does not block traffic automatically.`
-- **Actions**: `Save as draft` and `Submit report` (generates incident ticket `#INC-XXXXX` and updates alert status).
-
-### 4. Model Health & Diagnostics
-- **3 Diagnostic Cards**: `AUC (30-day): 0.96`, `Drift score: Moderate`, `Retrain due: 5 days`.
-- **Interactive Precision vs. Recall SVG Chart**: 6-week trend graph (`W1` through `W6`) with hover tooltips displaying exact percentages.
-- **Distribution Breakdown**: Alerts by attack type (`Port scan: 62%`, `Brute force: 21%`, `DoS: 11%`, `Other: 6%`).
-- **Run Drift Diagnostic**: Interactive Kolmogorov-Smirnov test simulation with toast results.
-
-### 5. Alert Sensitivity Settings
-- **Cutoff Slider**: Interactive slider (1% – 99%, default `71%`).
-- **Real-Time Mathematical Estimates**: Dynamically recalculates `Est. daily alerts` and `Est. missed attacks` based on the classifier threshold trade-off curve.
-- **Notification Toggles**: Page on-call, Group similar alerts by source IP, Email daily summary.
-- **Save Settings**: Persists configurations with toast confirmation.
-
-### 6. AI SOC Copilot (`✨ Chat`)
-- Interactive slide-over assistant drawer accessible via the top-bar `✨ Chat` button.
-- Quick prompt chips (`Analyze #A-20482`, `Mitigate 192.168.1.44`, `Check Model Health`).
-- Instant contextual AI responses including suggested `iptables` and Azure NSG isolation rules.
+- **Core**: React 18 + TypeScript + Vite
+- **Styling**: Tailwind CSS (Enterprise SaaS aesthetic inspired by Microsoft Fluent Design / Azure Portal / Defender)
+- **Routing**: React Router DOM (Declarative multi-page routing with session protection)
+- **Visualizations**: Recharts (Model health precision vs. recall trend lines & attack distributions)
+- **Icons**: Lucide React
+- **Theme**: Full Dark Mode & Light Mode support with manual toggle and system preference detection
 
 ---
 
-## 🛠️ How to Run Locally
+## 🚀 Pages & Features Built
 
-### Option 1: Direct Browser Launch
-Open [index.html](file:///c:/Users/Atharva%20Purohit/.gemini/antigravity-ide/scratch/Varion_Microsoft_Hackathon/index.html) directly in any modern web browser (Edge, Chrome, Firefox).
+### 1. Authentication & Security Flow
+- **Login Page (`/login`)**:
+  - Email & password with client-side validation
+  - "Remember me" checkbox
+  - "Forgot password?" link to self-service recovery
+  - Styled Microsoft Entra ID (SSO) button placeholder
+  - Generic authentication error messages to prevent user enumeration
+  - Account lockout protection after 5 consecutive failed attempts with a live countdown timer
+  - One-click demo credential chips for **Analyst**, **Team Lead**, and **Admin**
+- **Two-Factor Authentication (`/login/2fa`)**:
+  - 6-digit authenticator code entry with auto-advancing fields
+  - "Resend code" with cooldown timer (mock-accepts any 6 digits for prototype evaluation)
+- **Forgot Password Page (`/forgot-password`)**:
+  - Email input & delivery confirmation message
+- **Reset Password Page (`/reset-password`)**:
+  - Real-time password strength meter (Weak / Medium / Strong)
+  - Security policy validation (min 8 chars, numbers, symbols, matching passwords)
+- **Request Access Page (`/request-access`)**:
+  - Enterprise role provisioning form routed to administrators
+- **Session Management & Idle Expiration**:
+  - Role-based capabilities (Analyst, Team Lead, Admin)
+  - 2-minute idle detection timer that triggers a "Your session has expired" modal
 
-### Option 2: Local Web Server
+### 2. Main Alert Feed Dashboard (`/`)
+- **Top KPI Cards**: Alerts today (`247`), Precision (`91.4%`), Recall (`87.9%`), False positive rate (`2.8%`).
+- **Interactive Intrusion Table**: Sortable and filterable by severity, status, attack type, or IP search.
+- **Loading State**: Simulated loading skeletons on initial load and manual refresh.
+- **Export**: One-click CSV export of the alert queue.
+- **Row Navigation**: Clicking any alert navigates to its full detail page.
+
+### 3. Alert Detail Page (`/alerts/:id`)
+- Deep metadata inspection: Source/destination IPs, protocol/ports (`TCP / 22, 80, 443, 3389 sequential`), predicted type, and confidence score.
+- **Top Contributing Features**: Horizontal bar indicators (*Unique ports touched: 90%*, *Connection rate: 80%*, *Packet size variance: 52%*).
+- **Analyst Actions**:
+  - `Escalate`: Pre-fills and transitions to the Incident Report form.
+  - `Mark false positive`: Updates status to Dismissed and logs to audit history.
+  - `Add note`: Modal dialog to append observations to the immutable audit log.
+  - `View past activity for this IP`: Historical timeline modal of host anomalies.
+- **Human Oversight**: Strict adherence to no auto-block actions.
+
+### 4. Incident Report Page (`/incident-report`)
+- Pre-filled from linked alerts with incident title, priority dropdown (`Critical`, `High`, `Medium`, `Low`), assignee dropdown (`Tier 2 — network team`), and analyst notes.
+- Advisory banner: `⚠️ Submitting notifies the network team but does not block traffic automatically.`
+- `Save as draft` and `Submit report` (creates ticket ID `#INC-XXXXX` and updates alert status to *Escalated*).
+
+### 5. Model Health & Diagnostics (`/model-health`)
+- **KPI Metrics**: AUC 30-day (`0.96`), Drift score (`Moderate`), Retrain due (`5 days`).
+- **Recharts Line Chart**: Precision vs. Recall trend across 6 weeks (`W1` through `W6`) with custom interactive tooltips.
+- **Distribution Breakdown**: Horizontal bar breakdown of alerts by attack type this week (*Port scan: 62%*, *Brute force: 21%*, *DoS: 11%*, *Other: 6%*).
+- **Drift Diagnostic**: Simulated Kolmogorov-Smirnov test runner.
+
+### 6. Alert Sensitivity Settings (`/settings`)
+- **Interactive Cutoff Slider**: Range `50%` to `95%` (default `71%`).
+- **Real-Time Trade-off Modeling**: Moving the slider live-recalculates `Est. daily alerts` and `Est. missed attacks` to visualize the classifier trade-off curve.
+- **Notification Toggles**: Page on-call for high severity, group similar alerts by source IP, email daily summary to team lead.
+- **Save Settings**: Persists thresholds with notification feedback.
+
+### 7. User Management (`/users` — Admin Role Only)
+- Visible in sidebar exclusively when signed in as **Admin**.
+- Review and process pending access requests with **Approve** and **Reject** controls.
+- Active SOC team roster and analyst invitation modal.
+
+---
+
+## 💻 Running the App Locally
+
 ```bash
-# Using Python
-python -m http.server 4173
+# 1. Install dependencies
+npm install
 
-# Or using Node / npm
-npm start
+# 2. Run Vite dev server
+npm run dev
+
+# 3. Build production bundle
+npm run build
 ```
-Then navigate to:
-```
-http://localhost:4173
-```
+
+Open **`http://localhost:3000`** in your browser to interact with the application.
