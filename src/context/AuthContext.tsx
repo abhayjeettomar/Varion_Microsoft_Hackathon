@@ -12,6 +12,7 @@ interface AuthContextType {
   pendingEmail: string | null;
   login: (email: string, password: string, rememberMe: boolean) => { success: boolean; requires2FA?: boolean; error?: string };
   verify2FA: (code: string) => boolean;
+  instantLogin: (role?: UserRole) => void;
   logout: () => void;
   switchRole: (role: UserRole) => void;
   isIdleExpired: boolean;
@@ -122,21 +123,56 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, [user]);
 
+  const instantLogin = useCallback((role: UserRole = 'Analyst') => {
+    const dummyUser = DEMO_USERS[role];
+    setUser(dummyUser);
+    localStorage.setItem('varion_user', JSON.stringify(dummyUser));
+    setFailedAttempts(0);
+    setPendingEmail(null);
+  }, []);
+
   const login = (email: string, password: string, rememberMe: boolean) => {
     if (lockoutRemaining > 0) {
       return { success: false, error: `Account is temporarily locked. Try again in ${lockoutRemaining} seconds.` };
     }
 
-    if (!email.trim() || !password.trim()) {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = password.trim();
+
+    if (!cleanEmail || !cleanPassword) {
       return { success: false, error: 'Email and password are required.' };
+    }
+
+    // Dummy bypass accounts - NO TWO-STEP VERIFICATION NEEDED
+    const isDummyAccount = 
+      cleanEmail === 'demo@varion.security' || 
+      cleanEmail === 'demo' || 
+      cleanEmail === 'atharva@varion.security' || 
+      cleanEmail === 'guest@varion.security' ||
+      cleanPassword === 'demo' ||
+      cleanPassword === 'demo123';
+
+    if (isDummyAccount) {
+      const dummyUser: User = {
+        id: 'u-demo',
+        name: cleanEmail.includes('atharva') ? 'Atharva Purohit' : 'Demo Security Analyst',
+        email: cleanEmail.includes('@') ? cleanEmail : 'demo@varion.security',
+        role: cleanEmail.includes('admin') ? 'Admin' : 'Analyst',
+        avatar: 'AP'
+      };
+      setUser(dummyUser);
+      localStorage.setItem('varion_user', JSON.stringify(dummyUser));
+      setFailedAttempts(0);
+      setPendingEmail(null);
+      return { success: true, requires2FA: false };
     }
 
     // Check credentials (accepts standard demo credentials or matching any of the 3 roles)
     const validEmails = ['analyst@varion.security', 'lead@varion.security', 'admin@varion.security', 'atharva@varion.security'];
-    const isGenericValid = validEmails.includes(email.toLowerCase()) || email.includes('@');
+    const isGenericValid = validEmails.includes(cleanEmail) || cleanEmail.includes('@');
     
-    // For demo: password "password123" or any password > 5 chars passes
-    if (!isGenericValid || password.length < 4) {
+    // For demo: password "password123" or any password > 3 chars passes
+    if (!isGenericValid || cleanPassword.length < 3) {
       const newAttempts = failedAttempts + 1;
       setFailedAttempts(newAttempts);
       if (newAttempts >= LOCKOUT_THRESHOLD) {
@@ -146,7 +182,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return { success: false, error: 'Invalid email or password.' };
     }
 
-    // Success -> proceed to 2FA step
+    // Success -> proceed to 2FA step for regular accounts
     setPendingEmail(email);
     setFailedAttempts(0);
     return { success: true, requires2FA: true };
@@ -207,6 +243,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         pendingEmail,
         login,
         verify2FA,
+        instantLogin,
         logout,
         switchRole,
         isIdleExpired,
