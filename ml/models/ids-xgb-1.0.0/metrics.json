@@ -1,0 +1,112 @@
+{
+  "model_version": "ids-xgb-1.0.0",
+  "evaluated_partition": "test.parquet",
+  "partition_sha256": "aac44ea0a35d74f944380d30cb35a8b8c69c3184527c2a27625cc7fc013043cc",
+  "evaluation_timestamp": "2026-10-06T23:12:56.729997+00:00",
+  "operating_threshold": 0.03,
+  "total_test_rows": 1473,
+  "headline_metrics": {
+    "threshold": 0.03,
+    "pr_auc": 0.9999831672922116,
+    "roc_auc": 0.9999932359612376,
+    "f1": 0.9988165680473373,
+    "precision": 0.9976359338061466,
+    "recall": 1.0,
+    "fpr": 0.0009514747859181732,
+    "fnr": 0.0,
+    "accuracy": 0.9993211133740665,
+    "balanced_accuracy": 0.9995242626070409,
+    "mcc": 0.9983419796690932,
+    "brier_score": 0.0006272874888963997,
+    "ece": 0.00043148323570301996,
+    "confusion_matrix": {
+      "tn": 1050,
+      "fp": 1,
+      "fn": 0,
+      "tp": 422
+    }
+  },
+  "bootstrap_confidence_intervals_95": {
+    "pr_auc": {
+      "mean": 0.9999855716941126,
+      "std": 2.1567252689046217e-05,
+      "ci_lower_2.5": 0.9999243185004372,
+      "ci_upper_97.5": 1.0
+    },
+    "roc_auc": {
+      "mean": 0.9999941829266643,
+      "std": 8.710069753901636e-06,
+      "ci_lower_2.5": 0.9999694490915895,
+      "ci_upper_97.5": 1.0
+    },
+    "f1": {
+      "mean": 0.9989125841186968,
+      "std": 0.0012005717793575684,
+      "ci_lower_2.5": 0.9964580873671782,
+      "ci_upper_97.5": 1.0
+    },
+    "recall": {
+      "mean": 1.0,
+      "std": 0.0,
+      "ci_lower_2.5": 1.0,
+      "ci_upper_97.5": 1.0
+    },
+    "precision": {
+      "mean": 0.9978304006990756,
+      "std": 0.0023931994248018317,
+      "ci_lower_2.5": 0.9929411764705882,
+      "ci_upper_97.5": 1.0
+    },
+    "fpr": {
+      "mean": 0.0008753568030447192,
+      "std": 0.0009673274996870663,
+      "ci_lower_2.5": 0.0,
+      "ci_upper_97.5": 0.0028544243577545195
+    }
+  },
+  "per_family_metrics": {
+    "brute_force": {
+      "support": 25,
+      "detected_as_attack_recall": 1.0,
+      "exact_family_classification_recall": 1.0
+    },
+    "dos_ddos": {
+      "support": 396,
+      "detected_as_attack_recall": 1.0,
+      "exact_family_classification_recall": 1.0
+    },
+    "web_attack": {
+      "support": 1,
+      "detected_as_attack_recall": 1.0,
+      "exact_family_classification_recall": 0.0
+    }
+  },
+  "operational_prevalence_table": [
+    {
+      "prevalence": 0.1195,
+      "ppv_precision": 0.993,
+      "alerts_per_million": 120337.8,
+      "missed_per_million": 0.0
+    },
+    {
+      "prevalence": 0.01,
+      "ppv_precision": 0.9139,
+      "alerts_per_million": 10942.0,
+      "missed_per_million": 0.0
+    },
+    {
+      "prevalence": 0.001,
+      "ppv_precision": 0.5127,
+      "alerts_per_million": 1950.5,
+      "missed_per_million": 0.0
+    }
+  ],
+  "error_analysis_summary": {
+    "false_positives": 1,
+    "false_negatives": 0
+  },
+  "zero_day_ood_summary": {
+    "zero_day_detection_rate": 0.0,
+    "unsupervised_anomaly_flag_rate": 0.4516
+  }
+}

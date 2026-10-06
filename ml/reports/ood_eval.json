@@ -1,0 +1,23 @@
+{
+  "profile": "smoke",
+  "total_zero_day_flows": 186,
+  "operating_threshold": 0.03,
+  "overall_zero_day_detection_rate": 0.0,
+  "unsupervised_anomaly_flag_rate": 0.4516,
+  "mean_anomaly_score": 0.5581,
+  "family_breakdown": {
+    "infiltration": {
+      "total_samples": 151,
+      "detected_by_binary": 0,
+      "binary_recall": 0.0,
+      "mean_anomaly_score": 0.4946
+    },
+    "bot": {
+      "total_samples": 35,
+      "detected_by_binary": 0,
+      "binary_recall": 0.0,
+      "mean_anomaly_score": 0.8319
+    }
+  },
+  "track_b_prime_status": "Track B' (unswnb15) possesses a non-NetFlow 36-feature schema. As documented in Section 5, direct zero-shot evaluation is methodologically invalid without feature alignment."
+}
