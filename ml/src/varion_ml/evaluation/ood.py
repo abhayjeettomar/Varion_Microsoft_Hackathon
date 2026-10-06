@@ -7,16 +7,16 @@ Outputs reports/ood_eval.json and reports/ood_eval.md.
 
 import json
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
+
 import joblib
 import numpy as np
 import pandas as pd
 
-from varion_ml.evaluation.metrics import compute_binary_metrics
 from varion_ml.logging_utils import logger
 
 
-def run_ood_evaluation(profile: str = "smoke") -> Dict[str, Any]:
+def run_ood_evaluation(profile: str = "smoke") -> dict[str, Any]:
     split_dir = Path("ml/data/processed/splits") / profile
     zd_path = split_dir / "zero_day_holdout.parquet"
     model_path = Path("ml/models/ids-xgb-1.0.0/pipeline.joblib")
@@ -42,7 +42,7 @@ def run_ood_evaluation(profile: str = "smoke") -> Dict[str, Any]:
     anomaly_scores = pred_res["anomaly_score"]
 
     # In zero-day holdout, all samples are attacks
-    y_true = np.ones(len(zd_df), dtype=int)
+    np.ones(len(zd_df), dtype=int)
     y_pred = (attack_probs >= operating_threshold).astype(int)
 
     detected_count = int(np.sum(y_pred == 1))
@@ -87,7 +87,7 @@ def run_ood_evaluation(profile: str = "smoke") -> Dict[str, Any]:
     return ood_report
 
 
-def _generate_ood_markdown(report: Dict[str, Any], out_path: Path) -> None:
+def _generate_ood_markdown(report: dict[str, Any], out_path: Path) -> None:
     lines = [
         "# Zero-Day / Out-of-Distribution Leave-One-Family-Out Evaluation (Phase 9)",
         "",

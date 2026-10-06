@@ -3,10 +3,9 @@ Phase 7 Model Components and Architecture Unit Tests
 """
 
 from pathlib import Path
+
 import joblib
 import numpy as np
-import pandas as pd
-import pytest
 
 from varion_ml.models.anomaly import BenignAnomalyDetector
 from varion_ml.models.two_stage import TwoStageDetector

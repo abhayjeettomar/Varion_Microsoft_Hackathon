@@ -5,7 +5,8 @@ Persists study to SQLite for fault tolerance and resumption.
 """
 
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
+
 import numpy as np
 import optuna
 import pandas as pd
@@ -18,7 +19,7 @@ from varion_ml.features.preprocess import build_preprocessor
 from varion_ml.logging_utils import logger
 
 
-def run_tuning(profile: str = "smoke") -> Dict[str, Any]:
+def run_tuning(profile: str = "smoke") -> dict[str, Any]:
     cfg = load_config(profile)
     split_dir = Path("ml/data/processed/splits") / profile
     train_df = pd.read_parquet(split_dir / "train.parquet")

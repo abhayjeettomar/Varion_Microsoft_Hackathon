@@ -3,9 +3,7 @@ Stratified Bootstrap Confidence Interval Computation (Phase 9).
 Computes 95% confidence intervals (2.5% and 97.5% percentiles) across bootstrap replicates.
 """
 
-from typing import Any, Dict, List
 import numpy as np
-from sklearn.utils import resample
 
 from varion_ml.evaluation.metrics import compute_binary_metrics
 
@@ -16,12 +14,12 @@ def compute_bootstrap_cis(
     threshold: float = 0.5,
     n_resamples: int = 100,
     random_state: int = 42,
-) -> Dict[str, Dict[str, float]]:
+) -> dict[str, dict[str, float]]:
     """
     Perform stratified bootstrap resampling to compute 95% CIs.
     """
     rng = np.random.RandomState(random_state)
-    boot_metrics: Dict[str, List[float]] = {
+    boot_metrics: dict[str, list[float]] = {
         "pr_auc": [],
         "roc_auc": [],
         "f1": [],
@@ -30,7 +28,7 @@ def compute_bootstrap_cis(
         "fpr": [],
     }
 
-    n_samples = len(y_true)
+    len(y_true)
     for i in range(n_resamples):
         # Stratified bootstrap resample indices
         idx_pos = np.where(y_true == 1)[0]

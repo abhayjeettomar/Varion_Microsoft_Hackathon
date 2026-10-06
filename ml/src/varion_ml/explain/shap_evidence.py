@@ -5,20 +5,18 @@ Generates human-interpretable evidence statements strictly using evidence_templa
 Zero-hallucination: No generative LLM text; template-driven deterministic synthesis only.
 """
 
-from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
+
 import numpy as np
 import xgboost as xgb
-import yaml
 
 from varion_ml.config import load_config
-from varion_ml.logging_utils import logger
 
 
 class EvidenceExplainer:
     def __init__(self, templates_path: str = "evidence_templates.yaml"):
         cfg = load_config(templates_path)
-        self.templates: Dict[str, str] = cfg.get("templates", {})
+        self.templates: dict[str, str] = cfg.get("templates", {})
         self.default_template: str = cfg.get(
             "default_template", "{feature} contributed to attack confidence (value: {value})"
         )
@@ -27,10 +25,10 @@ class EvidenceExplainer:
         self,
         booster: xgb.Booster | Any,
         transformed_row: np.ndarray,
-        feature_names: List[str],
-        raw_feature_values: Dict[str, Any] | None = None,
+        feature_names: list[str],
+        raw_feature_values: dict[str, Any] | None = None,
         top_k: int = 3,
-    ) -> Tuple[List[str], List[Dict[str, Any]]]:
+    ) -> tuple[list[str], list[dict[str, Any]]]:
         """
         Compute top positive Shapley attributions pushing toward attack.
         Returns:

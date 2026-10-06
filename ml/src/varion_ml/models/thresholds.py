@@ -11,7 +11,8 @@ Outputs models/ids-xgb-1.0.0/thresholds.json, reports/threshold_analysis.json, r
 import hashlib
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -26,7 +27,7 @@ def compute_operational_prevalence(
     recall: float,
     fpr: float,
     prevalence: float,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Computes real-world operational SOC impact reweighted to given attack prevalence:
     PPV = (P * Recall) / (P * Recall + (1 - P) * FPR)
@@ -47,7 +48,7 @@ def compute_operational_prevalence(
     }
 
 
-def run_threshold_selection(profile: str = "smoke") -> Dict[str, Any]:
+def run_threshold_selection(profile: str = "smoke") -> dict[str, Any]:
     cfg = load_config("base.yaml")
     op_cfg = cfg.get("operational", {})
     high_recall_min = float(op_cfg.get("high_recall_min", 0.95))
@@ -152,7 +153,7 @@ def run_threshold_selection(profile: str = "smoke") -> Dict[str, Any]:
     return thresholds_artifact
 
 
-def _generate_threshold_markdown(art: Dict[str, Any], out_path: Path) -> None:
+def _generate_threshold_markdown(art: dict[str, Any], out_path: Path) -> None:
     lines = [
         f"# Operating Threshold & SOC Prevalence Analysis ({art['model_version']})",
         "",

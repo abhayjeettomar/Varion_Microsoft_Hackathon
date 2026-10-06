@@ -3,7 +3,6 @@ Phase 12 Drift Monitoring & Statistical Testing Unit Tests
 """
 
 import numpy as np
-import pytest
 
 from varion_ml.drift.ks import benjamini_hochberg_correction, calculate_ks_2samp
 from varion_ml.drift.psi import calculate_psi

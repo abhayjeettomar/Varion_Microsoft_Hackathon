@@ -1,20 +1,18 @@
 services:
-  ml-detection:
+  ml-inference:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: varion_ml_layer2
+    container_name: varion-ml-inference
+    restart: unless-stopped
     ports:
       - "8000:8000"
     environment:
-      - MODEL_VERSION=ids-xgb-1.0.0
-      - LOG_LEVEL=INFO
-    volumes:
-      - ./models:/app/models:ro
-      - ./reports:/app/reports
-    restart: unless-stopped
+      - VARION_MODEL_VERSION=ids-xgb-1.0.0
+      - PYTHONUNBUFFERED=1
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/v1/health"]
       interval: 30s
-      timeout: 5s
+      timeout: 10s
       retries: 3
+      start_period: 15s

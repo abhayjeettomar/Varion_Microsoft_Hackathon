@@ -9,7 +9,8 @@ Evaluates production windows against training reference_profile.json:
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 import numpy as np
 import pandas as pd
 
@@ -18,7 +19,7 @@ from varion_ml.drift.psi import calculate_psi
 from varion_ml.logging_utils import logger
 
 
-def build_reference_profile(train_df: pd.DataFrame, feature_cols: List[str], out_path: Path) -> Dict[str, Any]:
+def build_reference_profile(train_df: pd.DataFrame, feature_cols: list[str], out_path: Path) -> dict[str, Any]:
     """Extract reference statistical profile from training dataset."""
     logger.info(f"Building reference profile from {len(train_df)} training flows across {len(feature_cols)} features...")
     profile = {
@@ -69,9 +70,9 @@ class DriftMonitor:
         self.psi_drift = psi_threshold_drift
         self.sustained_windows_required = sustained_windows_required
         self.consecutive_drift_windows = 0
-        self.window_history: List[Dict[str, Any]] = []
+        self.window_history: list[dict[str, Any]] = []
 
-    def check_window(self, current_df: pd.DataFrame, reference_df: Optional[pd.DataFrame] = None) -> Dict[str, Any]:
+    def check_window(self, current_df: pd.DataFrame, reference_df: pd.DataFrame | None = None) -> dict[str, Any]:
         """
         Check current window of events against reference profile.
         """

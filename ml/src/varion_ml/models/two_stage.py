@@ -6,7 +6,8 @@ Anomaly: Unsupervised BenignAnomalyDetector for novelty scoring.
 Fitted together with feature preprocessor in a unified reproducible pipeline.
 """
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
+
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin
@@ -21,8 +22,8 @@ class TwoStageDetector(BaseEstimator, ClassifierMixin):
         preprocessor: Any,
         stage1_model: Any,
         stage2_model: Any,
-        anomaly_model: Optional[BenignAnomalyDetector] = None,
-        family_labels: Optional[List[str]] = None,
+        anomaly_model: BenignAnomalyDetector | None = None,
+        family_labels: list[str] | None = None,
     ):
         self.preprocessor = preprocessor
         self.stage1_model = stage1_model
@@ -64,7 +65,7 @@ class TwoStageDetector(BaseEstimator, ClassifierMixin):
         self.is_fitted_ = True
         return self
 
-    def predict_detailed(self, X: pd.DataFrame) -> Dict[str, Any]:
+    def predict_detailed(self, X: pd.DataFrame) -> dict[str, Any]:
         """
         Generate complete inference payload:
         - attack_prob (Stage 1)

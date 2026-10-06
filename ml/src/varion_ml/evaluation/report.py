@@ -5,17 +5,16 @@ Writes test_evaluation.lock to ensure test data is evaluated once.
 Outputs reports/final_eval.json and triggers scripts/make_report.py for FINAL_REPORT.md.
 """
 
-from datetime import datetime, timezone
 import hashlib
 import json
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
+
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.metrics import classification_report, confusion_matrix
 
-from varion_ml.config import load_config
 from varion_ml.evaluation.bootstrap import compute_bootstrap_cis
 from varion_ml.evaluation.error_analysis import run_error_analysis
 from varion_ml.evaluation.metrics import compute_binary_metrics
@@ -24,7 +23,7 @@ from varion_ml.logging_utils import logger
 from varion_ml.models.thresholds import compute_operational_prevalence
 
 
-def run_evaluation(profile: str = "smoke", final: bool = False) -> Dict[str, Any]:
+def run_evaluation(profile: str = "smoke", final: bool = False) -> dict[str, Any]:
     if not final:
         logger.warning("Final test evaluation skipped because --final was not passed. Evaluating on validation split.")
         target_split = "val.parquet"

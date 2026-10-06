@@ -9,15 +9,15 @@ Outputs reports/drift/drift_replay_summary.json and reports/drift/drift_replay_s
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
-import numpy as np
+from typing import Any
+
 import pandas as pd
 
 from varion_ml.drift.monitor import DriftMonitor, build_reference_profile
 from varion_ml.logging_utils import logger
 
 
-def run_drift_replay(profile: str = "smoke") -> Dict[str, Any]:
+def run_drift_replay(profile: str = "smoke") -> dict[str, Any]:
     split_dir = Path("ml/data/processed/splits") / profile
     train_df = pd.read_parquet(split_dir / "train.parquet")
     val_df = pd.read_parquet(split_dir / "val.parquet")

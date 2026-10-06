@@ -11,17 +11,18 @@ Outputs reports/model_comparison.json and reports/model_comparison.md.
 
 import json
 import os
-from pathlib import Path
 import time
-from typing import Any, Dict
+from pathlib import Path
+from typing import Any
+
 import joblib
 import numpy as np
 import pandas as pd
 import psutil
-from sklearn.ensemble import RandomForestClassifier
-from lightgbm import LGBMClassifier
-from xgboost import XGBClassifier
 import yaml
+from lightgbm import LGBMClassifier
+from sklearn.ensemble import RandomForestClassifier
+from xgboost import XGBClassifier
 
 from varion_ml.config import load_config
 from varion_ml.evaluation.metrics import compute_binary_metrics
@@ -38,7 +39,7 @@ def measure_peak_ram_mb() -> float:
     return process.memory_info().rss / (1024 * 1024)
 
 
-def run_train(profile: str = "smoke", run_tune: bool = True) -> Dict[str, Any]:
+def run_train(profile: str = "smoke", run_tune: bool = True) -> dict[str, Any]:
     cfg = load_config(profile)
     seed = cfg.get("seed", 42)
     seed_everything(seed)
@@ -55,7 +56,7 @@ def run_train(profile: str = "smoke", run_tune: bool = True) -> Dict[str, Any]:
     y_train_bin = (train_df["binary_label"] == "attack").astype(int).values
     y_val_bin = (val_df["binary_label"] == "attack").astype(int).values
     y_train_fam = train_df["family"].values
-    y_val_fam = val_df["family"].values
+    val_df["family"].values
 
     use_gpu = (profile != "smoke")
     device_str = "cuda" if use_gpu else "cpu"
@@ -252,7 +253,7 @@ def run_train(profile: str = "smoke", run_tune: bool = True) -> Dict[str, Any]:
     return report_data
 
 
-def _generate_comparison_markdown(data: Dict[str, Any], out_path: Path) -> None:
+def _generate_comparison_markdown(data: dict[str, Any], out_path: Path) -> None:
     lines = [
         f"# Model Comparison & Tuning Report (Profile: `{data['profile']}`)",
         "",

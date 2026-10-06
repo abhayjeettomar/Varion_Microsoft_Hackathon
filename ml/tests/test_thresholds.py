@@ -4,8 +4,8 @@ Phase 8 Calibration, Threshold Selection, and Operational Prevalence Tests
 
 import json
 from pathlib import Path
+
 import numpy as np
-import pytest
 
 from varion_ml.models.calibration import ProbabilityCalibrator
 from varion_ml.models.thresholds import compute_operational_prevalence

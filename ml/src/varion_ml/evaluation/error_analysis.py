@@ -6,7 +6,8 @@ Analyzes feature signatures contributing to misclassifications and writes report
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
+
 import numpy as np
 import pandas as pd
 
@@ -18,8 +19,8 @@ def run_error_analysis(
     y_true: np.ndarray,
     y_pred: np.ndarray,
     probs: np.ndarray,
-    feature_cols: List[str],
-) -> Dict[str, Any]:
+    feature_cols: list[str],
+) -> dict[str, Any]:
     """
     Find and group false positives and false negatives.
     """
@@ -52,8 +53,8 @@ def run_error_analysis(
         })
 
     error_report = {
-        "false_positive_count": int(len(fp_indices)),
-        "false_negative_count": int(len(fn_indices)),
+        "false_positive_count": len(fp_indices),
+        "false_negative_count": len(fn_indices),
         "top_false_positives": fp_samples,
         "top_false_negatives": fn_samples,
         "error_patterns": [

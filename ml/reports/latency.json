@@ -1,0 +1,45 @@
+{
+  "model_version": "ids-xgb-1.0.0",
+  "single_event_latency": {
+    "repetitions": 150,
+    "p50_ms": 16.386,
+    "p90_ms": 17.489,
+    "p95_ms": 23.095,
+    "p99_ms": 23.477,
+    "mean_ms": 17.015,
+    "min_ms": 16.03,
+    "max_ms": 23.719
+  },
+  "batch_benchmarks": {
+    "10": {
+      "batch_size": 10,
+      "average_time_ms": 83.62,
+      "per_item_ms": 8.362,
+      "throughput_events_per_sec": 119.6
+    },
+    "50": {
+      "batch_size": 50,
+      "average_time_ms": 372.42,
+      "per_item_ms": 7.448,
+      "throughput_events_per_sec": 134.3
+    },
+    "100": {
+      "batch_size": 100,
+      "average_time_ms": 732.87,
+      "per_item_ms": 7.329,
+      "throughput_events_per_sec": 136.4
+    },
+    "250": {
+      "batch_size": 250,
+      "average_time_ms": 2038.62,
+      "per_item_ms": 8.154,
+      "throughput_events_per_sec": 122.6
+    },
+    "500": {
+      "batch_size": 500,
+      "average_time_ms": 3882.96,
+      "per_item_ms": 7.766,
+      "throughput_events_per_sec": 128.8
+    }
+  }
+}

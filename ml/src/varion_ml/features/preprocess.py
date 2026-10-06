@@ -9,16 +9,12 @@ Handles:
 5. Median imputation for robust inference.
 """
 
-from typing import Any, Dict, List, Optional
 import numpy as np
-import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-
-from varion_ml.logging_utils import logger
 
 
 class InfReplacer(BaseEstimator, TransformerMixin):
@@ -75,7 +71,7 @@ class QuantileWinsorizer(BaseEstimator, TransformerMixin):
     """
     def __init__(self, upper_quantile: float = 0.999):
         self.upper_quantile = upper_quantile
-        self.upper_bounds_: Dict[int, float] = {}
+        self.upper_bounds_: dict[int, float] = {}
 
     def fit(self, X, y=None):
         X_arr = np.asarray(X, dtype=np.float64)
@@ -110,11 +106,11 @@ class Log1pTransform(BaseEstimator, TransformerMixin):
 
 
 def build_preprocessor(
-    feature_cols: List[str],
+    feature_cols: list[str],
     port_mode: str = "bucket",
     use_scaler: bool = False,
     winsorize: bool = True,
-    log1p_cols: Optional[List[str]] = None,
+    log1p_cols: list[str] | None = None,
 ) -> ColumnTransformer:
     """
     Build scikit-learn ColumnTransformer.

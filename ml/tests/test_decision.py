@@ -3,7 +3,6 @@ Phase 10 Anti-Hallucination & Abstain Policy Unit Tests
 """
 
 import numpy as np
-import pytest
 
 from varion_ml.serving.decision import DecisionPolicy
 

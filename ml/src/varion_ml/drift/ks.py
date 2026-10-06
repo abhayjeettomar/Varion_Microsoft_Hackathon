@@ -4,12 +4,11 @@ Computes two-sample KS statistic and p-value.
 Applies Benjamini-Hochberg False Discovery Rate (FDR) adjustment across all evaluated features.
 """
 
-from typing import Any, Dict, List, Tuple
 import numpy as np
 from scipy import stats
 
 
-def calculate_ks_2samp(reference: np.ndarray, current: np.ndarray) -> Tuple[float, float]:
+def calculate_ks_2samp(reference: np.ndarray, current: np.ndarray) -> tuple[float, float]:
     """
     Computes two-sample Kolmogorov-Smirnov test statistic and asymptotic p-value.
     Returns (statistic, p_value).
@@ -24,7 +23,7 @@ def calculate_ks_2samp(reference: np.ndarray, current: np.ndarray) -> Tuple[floa
     return float(res.statistic), float(res.pvalue)
 
 
-def benjamini_hochberg_correction(p_values: List[float], alpha: float = 0.05) -> List[bool]:
+def benjamini_hochberg_correction(p_values: list[float], alpha: float = 0.05) -> list[bool]:
     """
     Benjamini-Hochberg (BH) False Discovery Rate (FDR) control for multiple hypothesis testing.
     Returns a boolean list indicating which hypotheses (p-values) reject the null (significant drift).

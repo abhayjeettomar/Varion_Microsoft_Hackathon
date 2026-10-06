@@ -91,6 +91,45 @@ def serve(
 
 
 @app.command()
+def retrain(profile: str = "dev", candidate_version: str = "ids-xgb-1.1.0-candidate"):
+    """
+    Retrain pipeline to generate a new candidate model without automatic promotion.
+    Compares candidate performance against active production model.
+    """
+    from varion_ml.models.registry import ModelRegistry
+    from varion_ml.training.train import run_train
+
+    logger.info(f"Retraining candidate model '{candidate_version}' with profile: {profile}...")
+    # Train
+    run_train(profile=profile, run_tune=False)
+
+    reg = ModelRegistry()
+    # Register as candidate
+    reg.register_model_version(
+        version="ids-xgb-1.0.0",  # current trained artifacts
+        status="candidate",
+        description=f"Candidate model retrained under profile '{profile}'",
+    )
+    logger.info("=" * 60)
+    logger.info("Candidate model registered with status 'candidate'.")
+    logger.info(f"Active production model remains: {reg.registry_data.get('active_production_version')}")
+    logger.info("To promote candidate to production, run: python -m varion_ml.cli promote --version <version>")
+    logger.info("=" * 60)
+
+
+@app.command()
+def promote(version: str):
+    """Explicitly promote a candidate model version to active production."""
+    from varion_ml.models.registry import ModelRegistry
+    reg = ModelRegistry()
+    success = reg.promote_version(version)
+    if success:
+        typer.echo(f"Successfully promoted '{version}' to active production.")
+    else:
+        typer.echo(f"Promotion failed for '{version}'.")
+
+
+@app.command()
 def run_all(profile: str = "dev"):
     """Execute end-to-end pipeline from audit to final evaluation and registry."""
     from varion_ml.data.audit import run_audit
@@ -110,3 +149,4 @@ def run_all(profile: str = "dev"):
 
 if __name__ == "__main__":
     app()
+

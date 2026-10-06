@@ -5,7 +5,8 @@ PR-AUC, ROC-AUC, Precision, Recall, F1, FPR, FNR, MCC, Balanced Accuracy, Brier 
 Zero-hallucination: All metrics computed deterministically from real predictions.
 """
 
-from typing import Any, Dict, List, Tuple
+from typing import Any
+
 import numpy as np
 from sklearn.metrics import (
     accuracy_score,
@@ -44,7 +45,7 @@ def compute_binary_metrics(
     y_true: np.ndarray,
     y_prob: np.ndarray,
     threshold: float = 0.5,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Computes complete binary detection metrics for a given decision threshold.
     """

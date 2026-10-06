@@ -5,8 +5,7 @@ Raises ValueError on any unseen or unmapped label (Zero-Hallucination rule).
 """
 
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
-import yaml
+from typing import Any
 
 from varion_ml.config import load_config
 from varion_ml.logging_utils import logger
@@ -15,16 +14,16 @@ from varion_ml.logging_utils import logger
 class TaxonomyMapper:
     def __init__(self, config_path: str = "taxonomy.yaml"):
         self.cfg = load_config(config_path)
-        self.families: List[str] = self.cfg.get("families", [])
-        self.severity_weights: Dict[str, int] = self.cfg.get("severity_weights", {})
-        self.raw_mappings: Dict[str, Dict[str, str]] = self.cfg.get("mappings", {})
+        self.families: list[str] = self.cfg.get("families", [])
+        self.severity_weights: dict[str, int] = self.cfg.get("severity_weights", {})
+        self.raw_mappings: dict[str, dict[str, str]] = self.cfg.get("mappings", {})
 
         # Lowercase normalized index
-        self._normalized_map: Dict[str, Dict[str, str]] = {
+        self._normalized_map: dict[str, dict[str, str]] = {
             k.strip().lower(): v for k, v in self.raw_mappings.items()
         }
 
-    def map_label(self, raw_label: Any) -> Tuple[str, str]:
+    def map_label(self, raw_label: Any) -> tuple[str, str]:
         """
         Map raw dataset label to (binary_label, family).
         Returns ("benign" | "attack", family_name).

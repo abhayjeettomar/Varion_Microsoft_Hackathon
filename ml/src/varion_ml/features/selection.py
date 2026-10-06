@@ -9,9 +9,9 @@ Outputs reports/feature_ablation.json and reports/feature_ablation.md.
 
 import json
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
+
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
 
@@ -20,7 +20,7 @@ from varion_ml.features.preprocess import build_preprocessor
 from varion_ml.logging_utils import logger
 
 
-def run_feature_ablations(profile: str = "smoke") -> Dict[str, Any]:
+def run_feature_ablations(profile: str = "smoke") -> dict[str, Any]:
     split_dir = Path("ml/data/processed/splits") / profile
     train_path = split_dir / "train.parquet"
     val_path = split_dir / "val.parquet"
@@ -83,7 +83,7 @@ def run_feature_ablations(profile: str = "smoke") -> Dict[str, Any]:
     return ablation_results
 
 
-def _generate_ablation_markdown(results: Dict[str, Any], out_path: Path) -> None:
+def _generate_ablation_markdown(results: dict[str, Any], out_path: Path) -> None:
     lines = [
         "# Feature & Preprocessing Ablation Study (Phase 5)",
         "",

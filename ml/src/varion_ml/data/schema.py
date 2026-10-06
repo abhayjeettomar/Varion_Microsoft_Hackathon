@@ -6,10 +6,9 @@ Writes feature_schema.json for consumption by Layer 1 and Phase 13 serving API.
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 from varion_ml.logging_utils import logger
-
 
 NETFLOW_FIELD_METADATA = {
     "L4_SRC_PORT": {"role": "port_feature", "dtype": "int", "units": "port_number", "desc": "Layer 4 transport source port"},
@@ -58,7 +57,7 @@ NETFLOW_FIELD_METADATA = {
 }
 
 
-def build_feature_schema(audit_json_path: Path, out_path: Path) -> Dict[str, Any]:
+def build_feature_schema(audit_json_path: Path, out_path: Path) -> dict[str, Any]:
     with open(audit_json_path, "r", encoding="utf-8") as f:
         audit = json.load(f)
 

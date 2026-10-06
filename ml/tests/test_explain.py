@@ -3,7 +3,6 @@ Phase 11 Explainability & Risk Rating Unit Tests
 """
 
 import numpy as np
-import pytest
 import xgboost as xgb
 
 from varion_ml.explain.risk_score import compute_risk_score

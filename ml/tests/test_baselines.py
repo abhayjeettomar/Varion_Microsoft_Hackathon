@@ -4,9 +4,9 @@ Phase 5 Preprocessing and Baselines Unit Tests
 
 import json
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
-import pytest
 
 from varion_ml.features.preprocess import build_preprocessor
 

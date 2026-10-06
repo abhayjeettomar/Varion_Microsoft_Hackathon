@@ -9,7 +9,8 @@ Evaluates reference models on the validation split:
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
+
 import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -22,7 +23,7 @@ from varion_ml.features.preprocess import build_preprocessor
 from varion_ml.logging_utils import logger
 
 
-def run_baselines(profile: str = "smoke") -> Dict[str, Any]:
+def run_baselines(profile: str = "smoke") -> dict[str, Any]:
     split_dir = Path("ml/data/processed/splits") / profile
     train_path = split_dir / "train.parquet"
     val_path = split_dir / "val.parquet"
@@ -105,7 +106,7 @@ def run_baselines(profile: str = "smoke") -> Dict[str, Any]:
     return results
 
 
-def _generate_baseline_markdown(results: Dict[str, Any], out_path: Path) -> None:
+def _generate_baseline_markdown(results: dict[str, Any], out_path: Path) -> None:
     lines = [
         "# Baseline Models Validation Comparison (Phase 5)",
         "",

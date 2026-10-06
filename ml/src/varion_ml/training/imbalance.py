@@ -11,10 +11,10 @@ Outputs reports/imbalance_experiments.json and reports/imbalance_experiments.md.
 
 import json
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
+
 import pandas as pd
 from imblearn.over_sampling import SMOTE
-from imblearn.pipeline import Pipeline as ImbPipeline
 from imblearn.under_sampling import RandomUnderSampler
 from xgboost import XGBClassifier
 
@@ -23,7 +23,7 @@ from varion_ml.features.preprocess import build_preprocessor
 from varion_ml.logging_utils import logger
 
 
-def run_imbalance_experiments(profile: str = "smoke") -> Dict[str, Any]:
+def run_imbalance_experiments(profile: str = "smoke") -> dict[str, Any]:
     split_dir = Path("ml/data/processed/splits") / profile
     train_path = split_dir / "train.parquet"
     val_path = split_dir / "val.parquet"
@@ -39,7 +39,7 @@ def run_imbalance_experiments(profile: str = "smoke") -> Dict[str, Any]:
     y_train = (train_df["binary_label"] == "attack").astype(int).values
     y_val = (val_df["binary_label"] == "attack").astype(int).values
 
-    n_neg = int(np_sum := (y_train == 0).sum())
+    n_neg = int(_np_sum := (y_train == 0).sum())
     n_pos = int((y_train == 1).sum())
     scale_pos = float(n_neg / n_pos) if n_pos > 0 else 1.0
 
@@ -129,7 +129,7 @@ def run_imbalance_experiments(profile: str = "smoke") -> Dict[str, Any]:
     return {"results": results, "winner": winner}
 
 
-def _generate_imbalance_markdown(results: Dict[str, Any], winner: str, out_path: Path) -> None:
+def _generate_imbalance_markdown(results: dict[str, Any], winner: str, out_path: Path) -> None:
     lines = [
         "# Imbalance Handling Strategies Evaluation (Phase 6)",
         "",

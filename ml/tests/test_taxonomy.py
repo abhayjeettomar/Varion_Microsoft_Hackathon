@@ -4,9 +4,10 @@ Phase 3 Taxonomy and Schema Tests
 
 import json
 from pathlib import Path
+
 import pytest
 
-from varion_ml.data.taxonomy import TaxonomyMapper, generate_taxonomy_decisions_report
+from varion_ml.data.taxonomy import TaxonomyMapper
 
 
 def test_taxonomy_covers_all_observed_labels():

@@ -10,8 +10,8 @@ Implements:
 import hashlib
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
-import numpy as np
+from typing import Any
+
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
@@ -22,7 +22,7 @@ from varion_ml.logging_utils import logger
 from varion_ml.seed import seed_everything
 
 
-def compute_feature_hashes(df: pd.DataFrame, feature_cols: List[str]) -> pd.Series:
+def compute_feature_hashes(df: pd.DataFrame, feature_cols: list[str]) -> pd.Series:
     """Compute string hash of feature columns per row for deduplication."""
     # Convert feature subset to string representations
     def row_hash(row):
@@ -34,9 +34,9 @@ def compute_feature_hashes(df: pd.DataFrame, feature_cols: List[str]) -> pd.Seri
 
 def create_splits(
     raw_df: pd.DataFrame,
-    profile_cfg: Dict[str, Any],
-    holdout_families: List[str] | None = None,
-) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, Dict[str, Any]]:
+    profile_cfg: dict[str, Any],
+    holdout_families: list[str] | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, Any]]:
     """
     Partition raw_df into (train, val, test, zero_day_holdout) with duplicate decontamination.
     """
@@ -131,7 +131,7 @@ def create_splits(
     return train_df_clean, val_df_clean, test_df_clean, df_zero_day, split_stats
 
 
-def run_split(profile: str = "dev") -> Dict[str, Any]:
+def run_split(profile: str = "dev") -> dict[str, Any]:
     cfg = load_config(profile)
     raw_path = Path("ml/data/raw/nfcsecicids2018v2/NF-CSE-CIC-IDS2018-V2.parquet")
     if not raw_path.exists():
@@ -189,7 +189,7 @@ def run_split(profile: str = "dev") -> Dict[str, Any]:
     return stats
 
 
-def _generate_split_markdown(stats: Dict[str, Any], profile: str, out_path: Path) -> None:
+def _generate_split_markdown(stats: dict[str, Any], profile: str, out_path: Path) -> None:
     lines = [
         f"# Leakage-Resistant Dataset Split Summary (Profile: `{profile}`)",
         "",

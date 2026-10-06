@@ -5,13 +5,16 @@ Compares Isotonic Regression vs Platt Scaling (Sigmoid).
 Selects the optimal method based on Brier Score and Expected Calibration Error (ECE).
 """
 
-from typing import Any, Dict, Tuple
+from typing import Any
+
 import numpy as np
-from sklearn.calibration import CalibratedClassifierCV
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 
-from varion_ml.evaluation.metrics import compute_binary_metrics, compute_expected_calibration_error
+from varion_ml.evaluation.metrics import (
+    compute_binary_metrics,
+    compute_expected_calibration_error,
+)
 from varion_ml.logging_utils import logger
 
 
@@ -59,7 +62,7 @@ class ProbabilityCalibrator:
 def evaluate_calibration(
     y_true: np.ndarray,
     raw_probs: np.ndarray,
-) -> Tuple[ProbabilityCalibrator, Dict[str, Any]]:
+) -> tuple[ProbabilityCalibrator, dict[str, Any]]:
     """
     Evaluates raw, isotonic, and sigmoid calibration on validation set.
     Picks the best calibrator based on Brier Score.

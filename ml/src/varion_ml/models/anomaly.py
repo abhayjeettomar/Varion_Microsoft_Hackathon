@@ -5,7 +5,6 @@ Emits a calibrated anomaly_score (0.0=normal, 1.0=highly anomalous)
 computed as empirical percentile rank against benign reference scores.
 """
 
-from typing import Any, Dict
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.ensemble import IsolationForest

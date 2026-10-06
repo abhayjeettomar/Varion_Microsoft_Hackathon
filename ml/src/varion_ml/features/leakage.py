@@ -6,7 +6,8 @@ identifies testbed-specific artifacts, and writes reports/leakage_review.md.
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
@@ -14,14 +15,14 @@ from sklearn.metrics import roc_auc_score
 from varion_ml.logging_utils import logger
 
 
-def evaluate_feature_leakage(sample_df: pd.DataFrame, label_col: str = "Label") -> Dict[str, Any]:
+def evaluate_feature_leakage(sample_df: pd.DataFrame, label_col: str = "Label") -> dict[str, Any]:
     """
     Computes single-feature ROC-AUC for every feature against label_col.
     Flags features with single-feature AUC > 0.98 or < 0.02 (near perfect separation).
     """
     y = sample_df[label_col].values
-    results: Dict[str, float] = {}
-    flagged: List[Dict[str, Any]] = []
+    results: dict[str, float] = {}
+    flagged: list[dict[str, Any]] = []
 
     numeric_cols = [
         c for c in sample_df.select_dtypes(include=[np.number]).columns
@@ -55,7 +56,7 @@ def evaluate_feature_leakage(sample_df: pd.DataFrame, label_col: str = "Label") 
     }
 
 
-def run_leakage_review(dataset_name: str = "nfcsecicids2018v2") -> Dict[str, Any]:
+def run_leakage_review(dataset_name: str = "nfcsecicids2018v2") -> dict[str, Any]:
     raw_file = Path("ml/data/raw") / dataset_name / "NF-CSE-CIC-IDS2018-V2.parquet"
     if not raw_file.exists():
         raise FileNotFoundError(f"{raw_file} not found.")
@@ -79,7 +80,7 @@ def run_leakage_review(dataset_name: str = "nfcsecicids2018v2") -> Dict[str, Any
     return leakage_res
 
 
-def _generate_leakage_markdown(res: Dict[str, Any], out_path: Path) -> None:
+def _generate_leakage_markdown(res: dict[str, Any], out_path: Path) -> None:
     lines = [
         "# Feature Leakage & Single-Feature Discriminative Power Review",
         "",

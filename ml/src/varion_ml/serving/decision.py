@@ -7,9 +7,9 @@ Enforces Anti-Hallucination rule H5:
 - abstain_unknown: input is severely OOD (high anomaly score) or fails schema validation.
 """
 
-from typing import Any, Dict, List, Tuple
+from typing import Any
+
 import numpy as np
-import scipy.stats
 
 from varion_ml.logging_utils import logger
 
@@ -20,7 +20,7 @@ class DecisionPolicy:
         operating_threshold: float = 0.5,
         min_family_confidence: float = 0.60,
         ood_anomaly_threshold: float = 0.85,
-        family_labels: List[str] | None = None,
+        family_labels: list[str] | None = None,
     ):
         self.operating_threshold = operating_threshold
         self.min_family_confidence = min_family_confidence
@@ -33,7 +33,7 @@ class DecisionPolicy:
         family_probs: np.ndarray,
         anomaly_score: float,
         data_quality_ok: bool = True,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Evaluate a single flow event and determine classification, attack_type, and decision.
         """
@@ -81,9 +81,10 @@ class DecisionPolicy:
             }
 
 
-def run_abstain_evaluation(profile: str = "smoke") -> Dict[str, Any]:
+def run_abstain_evaluation(profile: str = "smoke") -> dict[str, Any]:
     import json
     from pathlib import Path
+
     import joblib
     import pandas as pd
 
