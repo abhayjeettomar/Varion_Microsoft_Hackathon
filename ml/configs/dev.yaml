@@ -1,0 +1,21 @@
+profile: "dev"
+inherits: "base.yaml"
+
+sampling:
+  mode: "stratified_fraction"
+  sample_fraction: 0.10
+  max_sample_rows: 100000
+  keep_all_attacks: true
+
+training:
+  n_estimators: 100
+  max_depth: 8
+  early_stopping_rounds: 10
+  cv_folds: 3
+
+tuning:
+  n_trials: 15
+  timeout_seconds: 300
+
+bootstrap:
+  n_resamples: 200

@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Layer1ToLayer2NormalizedEvent",
+  "description": "Immutable JSON contract for Layer 1 to Layer 2 input event (Team VARION, Microsoft Innovate 2026)",
+  "type": "object",
+  "properties": {
+    "flow_id": {
+      "type": "string",
+      "description": "Unique identifier for the network flow"
+    },
+    "timestamp": {
+      "type": "string",
+      "description": "ISO-8601 timestamp string of the flow event"
+    },
+    "src_ip": {
+      "type": "string",
+      "description": "Source IP address"
+    },
+    "src_port": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535,
+      "description": "Source port"
+    },
+    "dst_ip": {
+      "type": "string",
+      "description": "Destination IP address"
+    },
+    "dst_port": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535,
+      "description": "Destination port (optional in some telemetry feeds, accepted if present)"
+    },
+    "protocol": {
+      "type": "string",
+      "description": "Transport protocol (e.g. TCP, UDP, ICMP)"
+    },
+    "duration": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Flow duration in seconds"
+    },
+    "packets": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total packet count"
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total byte count"
+    },
+    "features": {
+      "type": "object",
+      "description": "Dictionary of NetFlow features conforming to feature_schema.json",
+      "additionalProperties": {
+        "type": ["number", "integer", "string", "null"]
+      }
+    },
+    "source": {
+      "type": "string",
+      "description": "Sensor source generating this event (e.g. zeek, suricata, scapy)"
+    }
+  },
+  "required": [
+    "flow_id",
+    "timestamp",
+    "src_ip",
+    "src_port",
+    "dst_ip",
+    "protocol",
+    "duration",
+    "packets",
+    "bytes",
+    "features",
+    "source"
+  ],
+  "additionalProperties": true
+}

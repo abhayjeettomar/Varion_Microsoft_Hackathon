@@ -1,0 +1,37 @@
+{
+  "os": {
+    "platform": "Windows-10-10.0.26200-SP0",
+    "system": "Windows",
+    "release": "10",
+    "architecture": "64bit"
+  },
+  "python": {
+    "version": "3.11.17 (main, Oct  3 2026, 01:03:09) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "C:\\Users\\Abhayjeet Tomar\\Documents\\GitHub\\Varion_Microsoft_Hackathon\\ml\\.venv\\Scripts\\python.exe"
+  },
+  "cpu": {
+    "physical_cores": 14,
+    "logical_cores": 20
+  },
+  "ram": {
+    "total_gb": 15.71,
+    "available_gb": 4.51,
+    "percent_used": 71.3
+  },
+  "disk": {
+    "free_gb": 77.94,
+    "total_gb": 474.53
+  },
+  "gpu": {
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "total_vram_mb": 6141.0,
+    "free_vram_mb": 5920.0,
+    "xgboost_cuda_usable": true
+  },
+  "recommended_profile": "dev",
+  "recommended_sampling": {
+    "keep_all_attacks": true,
+    "max_benign_rows": 250000
+  }
+}
