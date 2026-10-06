@@ -1,0 +1,29 @@
+best_hyperparameters:
+  colsample_bytree: 0.7285416759907085
+  learning_rate: 0.10281246417856724
+  max_depth: 8
+  n_estimators: 85
+  scale_pos_weight: 2.7327597699800945
+  subsample: 0.8651824921528769
+device: cpu
+model_size_mb: 0.78
+profile: smoke
+robustness_5_seed:
+  fpr_mean: 0.0009523809523809525
+  fpr_std: 1.0842021724855044e-19
+  pr_auc_mean: 0.9999999999999998
+  pr_auc_std: 1.1102230246251565e-16
+  recall_mean: 1.0
+  recall_std: 0.0
+  seeds:
+  - 42
+  - 43
+  - 44
+  - 45
+  - 46
+seed: 42
+trained_families:
+- brute_force
+- dos_ddos
+- web_attack
+version: ids-xgb-1.0.0
