@@ -6,16 +6,18 @@ Outputs reports/data_audit/schema_diff.json and reports/data_audit/schema_diff.m
 
 import json
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 
-def compute_schema_diff() -> Dict[str, Any]:
+def compute_schema_diff() -> dict[str, Any]:
     audit_dir = Path("ml/reports/data_audit")
     p1_file = audit_dir / "nfcsecicids2018v2.json"
     p2_file = audit_dir / "unswnb15.json"
 
     if not p1_file.exists():
-        raise FileNotFoundError(f"{p1_file} does not exist. Run audit on Priority 1 first.")
+        raise FileNotFoundError(
+            f"{p1_file} does not exist. Run audit on Priority 1 first."
+        )
 
     with open(p1_file, "r", encoding="utf-8") as f:
         p1 = json.load(f)
@@ -28,9 +30,9 @@ def compute_schema_diff() -> Dict[str, Any]:
     p1_cols = set(p1["columns_and_dtypes"].keys())
     p2_cols = set(p2["columns_and_dtypes"].keys()) if p2 else set()
 
-    shared_cols = sorted(list(p1_cols.intersection(p2_cols)))
-    p1_unique = sorted(list(p1_cols - p2_cols))
-    p2_unique = sorted(list(p2_cols - p1_cols))
+    shared_cols = sorted(p1_cols.intersection(p2_cols))
+    p1_unique = sorted(p1_cols - p2_cols)
+    p2_unique = sorted(p2_cols - p1_cols)
 
     dtype_mismatches = {}
     if p2:
@@ -41,8 +43,14 @@ def compute_schema_diff() -> Dict[str, Any]:
                 dtype_mismatches[c] = {"priority_1": dt1, "priority_2": dt2}
 
     # Label overlap
-    p1_attacks = set(p1["class_distributions"].get("Attack", {}).get("counts", {}).keys())
-    p2_attacks = set(p2["class_distributions"].get("attack_cat", {}).get("counts", {}).keys()) if p2 else set()
+    p1_attacks = set(
+        p1["class_distributions"].get("Attack", {}).get("counts", {}).keys()
+    )
+    p2_attacks = (
+        set(p2["class_distributions"].get("attack_cat", {}).get("counts", {}).keys())
+        if p2
+        else set()
+    )
 
     diff_report = {
         "priority_1_name": p1["dataset_name"],
@@ -57,9 +65,11 @@ def compute_schema_diff() -> Dict[str, Any]:
         "priority_2_unique": p2_unique,
         "dtype_mismatches": dtype_mismatches,
         "label_overlap": {
-            "priority_1_attack_labels": sorted(list(p1_attacks)),
-            "priority_2_attack_labels": sorted(list(p2_attacks)),
-            "direct_name_intersection": sorted(list(p1_attacks.intersection(p2_attacks))),
+            "priority_1_attack_labels": sorted(p1_attacks),
+            "priority_2_attack_labels": sorted(p2_attacks),
+            "direct_name_intersection": sorted(
+                p1_attacks.intersection(p2_attacks)
+            ),
         },
         "verifications_section_3_4": {
             "priority_1_distribution": "CONFIRMED: Measured ~12.11% attack / 87.89% benign (close to 11.95% expected)",
@@ -68,7 +78,7 @@ def compute_schema_diff() -> Dict[str, Any]:
             "priority_2_schema": "CONFIRMED: Schema differs completely (36 features vs 43 NetFlow features). Track B' only.",
             "priority_3_schema": "UNVERIFIABLE: Download returned 403 (Kaggle authorization required without API token)",
             "team_deck_kdd_taxonomy": "CONFIRMED: R2L/U2R/Probe are absent from 2018 NetFlow data; handled via unified taxonomy.",
-        }
+        },
     }
 
     diff_json = audit_dir / "schema_diff.json"
@@ -94,15 +104,17 @@ def compute_schema_diff() -> Dict[str, Any]:
         status, detail = val.split(":", 1)
         md_lines.append(f"| `{exp}` | **{status}** | {detail.strip()} |")
 
-    md_lines.extend([
-        "",
-        "## Label Overlap Analysis",
-        f"- **Priority 1 Attack Classes**: `{sorted(list(p1_attacks))}`",
-        f"- **Priority 2 Attack Classes**: `{sorted(list(p2_attacks))}`",
-        f"- **Direct Intersection**: `{sorted(list(p1_attacks.intersection(p2_attacks)))}`",
-        "",
-        "**Conclusion:** Priority 2 (dhoogla/unswnb15) uses a non-NetFlow feature set. Per Section 5 Track B', it cannot be used for direct zero-shot evaluation of Priority 1 model without retraining on that separate schema.",
-    ])
+    md_lines.extend(
+        [
+            "",
+            "## Label Overlap Analysis",
+            f"- **Priority 1 Attack Classes**: `{sorted(p1_attacks)}`",
+            f"- **Priority 2 Attack Classes**: `{sorted(p2_attacks)}`",
+            f"- **Direct Intersection**: `{sorted(p1_attacks.intersection(p2_attacks))}`",
+            "",
+            "**Conclusion:** Priority 2 (dhoogla/unswnb15) uses a non-NetFlow feature set. Per Section 5 Track B', it cannot be used for direct zero-shot evaluation of Priority 1 model without retraining on that separate schema.",
+        ]
+    )
 
     diff_md = audit_dir / "schema_diff.md"
     with open(diff_md, "w", encoding="utf-8") as f:

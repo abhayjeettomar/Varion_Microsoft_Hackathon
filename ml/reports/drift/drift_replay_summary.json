@@ -1,0 +1,43 @@
+{
+  "model_version": "ids-xgb-1.0.0",
+  "sustained_windows_threshold": 3,
+  "experiments": [
+    {
+      "window_id": 1,
+      "type": "natural_validation",
+      "perturbation": "none",
+      "status": "ok",
+      "mean_psi": 0.0029,
+      "consecutive_drift_windows": 0,
+      "retrain_triggered": false
+    },
+    {
+      "window_id": 2,
+      "type": "synthetic_perturbation",
+      "perturbation": "scale_2.0x_bytes",
+      "status": "drift",
+      "mean_psi": 0.2407,
+      "consecutive_drift_windows": 1,
+      "retrain_triggered": false
+    },
+    {
+      "window_id": 3,
+      "type": "synthetic_perturbation",
+      "perturbation": "scale_5.0x_bytes",
+      "status": "drift",
+      "mean_psi": 0.4076,
+      "consecutive_drift_windows": 2,
+      "retrain_triggered": false
+    },
+    {
+      "window_id": 4,
+      "type": "synthetic_perturbation",
+      "perturbation": "scale_10.0x_bytes",
+      "status": "drift",
+      "mean_psi": 0.3914,
+      "consecutive_drift_windows": 3,
+      "retrain_triggered": true
+    }
+  ],
+  "methodology_disclaimer": "All perturbations are explicitly synthetic benchmarks designed to validate the sustained retrain trigger. They are never reported as organic network drift."
+}

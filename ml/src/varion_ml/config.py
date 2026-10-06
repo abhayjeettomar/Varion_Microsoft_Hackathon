@@ -29,7 +29,9 @@ def load_config(config_name_or_path: str = "base.yaml") -> dict[str, Any]:
         # Fallback if running from within ml/
         config_dir = Path("configs")
 
-    if not config_name_or_path.endswith(".yaml") and not config_name_or_path.endswith(".yml"):
+    if not config_name_or_path.endswith(".yaml") and not config_name_or_path.endswith(
+        ".yml"
+    ):
         target_path = config_dir / f"{config_name_or_path}.yaml"
     else:
         target_path = Path(config_name_or_path)

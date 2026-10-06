@@ -14,6 +14,7 @@ app = typer.Typer(help="Varion ML Detection Layer (Microsoft Innovate 2026)")
 def probe():
     """Run hardware and environment probe."""
     from scripts.probe_env import probe_environment
+
     _ = probe_environment()
     typer.echo("Probe completed successfully.")
 
@@ -22,6 +23,7 @@ def probe():
 def audit(dataset: str = "nfcsecicids2018v2"):
     """Audit dataset schema, quality, distribution, and leakage indicators."""
     from varion_ml.data.audit import run_audit
+
     logger.info(f"Running data audit for dataset: {dataset}")
     res = run_audit(dataset)
     typer.echo(f"Audit completed: {res.get('status', 'done')}")
@@ -31,6 +33,7 @@ def audit(dataset: str = "nfcsecicids2018v2"):
 def clean(dataset: str = "nfcsecicids2018v2"):
     """Run deterministic cleaning and normalization rules."""
     from varion_ml.data.clean import run_clean
+
     logger.info(f"Running cleaning pipeline for: {dataset}")
     run_clean(dataset)
 
@@ -39,6 +42,7 @@ def clean(dataset: str = "nfcsecicids2018v2"):
 def split(profile: str = "dev"):
     """Create leakage-resistant splits for training, validation, and test."""
     from varion_ml.data.split import run_split
+
     logger.info(f"Running split pipeline with profile: {profile}")
     run_split(profile)
 
@@ -47,6 +51,7 @@ def split(profile: str = "dev"):
 def train(profile: str = "dev"):
     """Train models, run ablation experiments and hyperparameter tuning."""
     from varion_ml.training.train import run_train
+
     logger.info(f"Starting training workflow under profile: {profile}")
     run_train(profile)
 
@@ -55,23 +60,33 @@ def train(profile: str = "dev"):
 def evaluate(profile: str = "dev", final: bool = False):
     """Run evaluation on validation or final frozen test set."""
     from varion_ml.evaluation.report import run_evaluation
+
     logger.info(f"Running evaluation (final={final}) for profile: {profile}")
     run_evaluation(profile, final=final)
 
 
 @app.command()
-def drift(reference_profile: str = "models/ids-xgb-1.0.0/reference_profile.json", current_data: str = ""):
+def drift(
+    reference_profile: str = "models/ids-xgb-1.0.0/reference_profile.json",
+    current_data: str = "",
+):
     """Run drift monitoring analysis (PSI, KS, and Data Quality)."""
     from varion_ml.drift.monitor import run_drift_check
+
     logger.info("Executing drift analysis...")
     run_drift_check(reference_profile, current_data)
 
 
 @app.command()
-def serve(host: str = "0.0.0.0", port: int = 8000, model_version: str = "ids-xgb-1.0.0"):
+def serve(
+    host: str = "0.0.0.0", port: int = 8000, model_version: str = "ids-xgb-1.0.0"
+):
     """Launch FastAPI inference service."""
     import uvicorn
-    logger.info(f"Starting inference service on {host}:{port} with model {model_version}")
+
+    logger.info(
+        f"Starting inference service on {host}:{port} with model {model_version}"
+    )
     uvicorn.run("varion_ml.serving.api:app", host=host, port=port, reload=False)
 
 

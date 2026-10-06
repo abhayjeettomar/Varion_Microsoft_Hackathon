@@ -5,13 +5,12 @@ Supports downloading via kagglehub, Hugging Face, or UQ links, with SHA256 manif
 
 import hashlib
 import json
-import os
 import re
 import shutil
 from pathlib import Path
-from typing import Any, Dict, List, Optional
-import requests
+from typing import Any
 
+import requests
 from varion_ml.config import load_config
 from varion_ml.logging_utils import logger
 
@@ -25,10 +24,12 @@ def calculate_sha256(filepath: Path, chunk_size: int = 1024 * 1024) -> str:
     return h.hexdigest()
 
 
-def update_manifest(dataset_key: str, file_path: Path, source_info: Dict[str, Any]) -> None:
+def update_manifest(
+    dataset_key: str, file_path: Path, source_info: dict[str, Any]
+) -> None:
     """Record downloaded file metadata and SHA256 in data/raw/MANIFEST.json."""
     manifest_path = Path("ml/data/raw/MANIFEST.json")
-    manifest: Dict[str, Any] = {}
+    manifest: dict[str, Any] = {}
     if manifest_path.exists():
         try:
             with open(manifest_path, "r", encoding="utf-8") as f:
@@ -39,7 +40,11 @@ def update_manifest(dataset_key: str, file_path: Path, source_info: Dict[str, An
     sha256 = calculate_sha256(file_path)
     file_info = {
         "file_name": file_path.name,
-        "relative_path": str(file_path.relative_to(Path("ml/data/raw")) if file_path.is_relative_to(Path("ml/data/raw")) else file_path),
+        "relative_path": str(
+            file_path.relative_to(Path("ml/data/raw"))
+            if file_path.is_relative_to(Path("ml/data/raw"))
+            else file_path
+        ),
         "size_bytes": file_path.stat().st_size,
         "sha256": sha256,
         "source": source_info,
@@ -47,15 +52,19 @@ def update_manifest(dataset_key: str, file_path: Path, source_info: Dict[str, An
 
     if dataset_key not in manifest:
         manifest[dataset_key] = {"files": []}
-    
+
     # Replace existing entry for file if present
-    existing_files = [f for f in manifest[dataset_key]["files"] if f["file_name"] != file_path.name]
+    existing_files = [
+        f for f in manifest[dataset_key]["files"] if f["file_name"] != file_path.name
+    ]
     existing_files.append(file_info)
     manifest[dataset_key]["files"] = existing_files
 
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
-    logger.info(f"Recorded {file_path.name} in MANIFEST.json (SHA256: {sha256[:16]}...)")
+    logger.info(
+        f"Recorded {file_path.name} in MANIFEST.json (SHA256: {sha256[:16]}...)"
+    )
 
 
 def try_download_kagglehub(dataset_slug: str, target_dir: Path) -> bool:
@@ -63,6 +72,7 @@ def try_download_kagglehub(dataset_slug: str, target_dir: Path) -> bool:
     logger.info(f"Attempting download via kagglehub: {dataset_slug}")
     try:
         import kagglehub
+
         path = kagglehub.dataset_download(dataset_slug)
         logger.info(f"kagglehub downloaded files to: {path}")
         source_path = Path(path)
@@ -108,13 +118,19 @@ def try_download_huggingface_search(query: str, target_dir: Path) -> bool:
                         logger.info(f"Attempting file download from HF: {download_url}")
                         target_dir.mkdir(parents=True, exist_ok=True)
                         dest_file = target_dir / Path(fname).name
-                        with requests.get(download_url, stream=True, timeout=30) as dl_resp:
+                        with requests.get(
+                            download_url, stream=True, timeout=30
+                        ) as dl_resp:
                             if dl_resp.status_code == 200:
                                 with open(dest_file, "wb") as out_f:
-                                    for chunk in dl_resp.iter_content(chunk_size=1024 * 1024):
+                                    for chunk in dl_resp.iter_content(
+                                        chunk_size=1024 * 1024
+                                    ):
                                         if chunk:
                                             out_f.write(chunk)
-                                logger.info(f"Successfully downloaded {dest_file.name} from Hugging Face.")
+                                logger.info(
+                                    f"Successfully downloaded {dest_file.name} from Hugging Face."
+                                )
                                 return True
         return False
     except Exception as e:
@@ -122,25 +138,35 @@ def try_download_huggingface_search(query: str, target_dir: Path) -> bool:
         return False
 
 
-def scrape_uq_links() -> Dict[str, str]:
+def scrape_uq_links() -> dict[str, str]:
     """Scrape download links from UQ NIDS datasets page."""
     uq_url = "https://staff.itee.uq.edu.au/marius/NIDS_datasets/"
-    links: Dict[str, str] = {}
+    links: dict[str, str] = {}
     try:
         r = requests.get(uq_url, timeout=15)
         if r.status_code == 200:
             found = re.findall(r'href=[\'"]([^\'"]+)[\'"]', r.text)
             for link in found:
-                for key in ["NF-CSE-CIC-IDS2018-v2", "NF-UNSW-NB15-v2", "NF-UQ-NIDS-v2", "NF-ToN-IoT-v2", "NF-BoT-IoT-v2"]:
+                for key in [
+                    "NF-CSE-CIC-IDS2018-v2",
+                    "NF-UNSW-NB15-v2",
+                    "NF-UQ-NIDS-v2",
+                    "NF-ToN-IoT-v2",
+                    "NF-BoT-IoT-v2",
+                ]:
                     if key.lower() in link.lower():
-                        full_url = link if link.startswith("http") else requests.compat.urljoin(uq_url, link)
+                        full_url = (
+                            link
+                            if link.startswith("http")
+                            else requests.compat.urljoin(uq_url, link)
+                        )
                         links[key] = full_url
     except Exception as e:
         logger.warning(f"Failed to scrape UQ links: {e}")
     return links
 
 
-def acquire_dataset(dataset_key: str = "nfcsecicids2018v2") -> Optional[Path]:
+def acquire_dataset(dataset_key: str = "nfcsecicids2018v2") -> Path | None:
     """Main acquisition entrypoint for a given dataset key."""
     datasets_cfg = load_config("datasets.yaml").get("datasets", {})
     ds_info = datasets_cfg.get(dataset_key, {})
@@ -150,7 +176,9 @@ def acquire_dataset(dataset_key: str = "nfcsecicids2018v2") -> Optional[Path]:
     # 1. Check if files already exist in ml/data/raw/<dataset_key>
     existing_files = list(raw_dir.glob("*.parquet")) + list(raw_dir.glob("*.csv"))
     if existing_files:
-        logger.info(f"Dataset {dataset_key} already present in {raw_dir}: {[f.name for f in existing_files]}")
+        logger.info(
+            f"Dataset {dataset_key} already present in {raw_dir}: {[f.name for f in existing_files]}"
+        )
         for ef in existing_files:
             update_manifest(dataset_key, ef, {"type": "local_existing"})
         return raw_dir
@@ -160,7 +188,9 @@ def acquire_dataset(dataset_key: str = "nfcsecicids2018v2") -> Optional[Path]:
     if kaggle_slug:
         if try_download_kagglehub(kaggle_slug, raw_dir):
             for ef in list(raw_dir.glob("*.parquet")) + list(raw_dir.glob("*.csv")):
-                update_manifest(dataset_key, ef, {"type": "kagglehub", "slug": kaggle_slug})
+                update_manifest(
+                    dataset_key, ef, {"type": "kagglehub", "slug": kaggle_slug}
+                )
             return raw_dir
 
     # 3. Try UQ links
@@ -178,7 +208,9 @@ def acquire_dataset(dataset_key: str = "nfcsecicids2018v2") -> Optional[Path]:
                             for chunk in r.iter_content(chunk_size=1024 * 1024):
                                 if chunk:
                                     f.write(chunk)
-                        update_manifest(dataset_key, dest_file, {"type": "uq_direct", "url": url})
+                        update_manifest(
+                            dataset_key, dest_file, {"type": "uq_direct", "url": url}
+                        )
                         return raw_dir
             except Exception as e:
                 logger.warning(f"Failed to download from UQ: {e}")
@@ -187,7 +219,9 @@ def acquire_dataset(dataset_key: str = "nfcsecicids2018v2") -> Optional[Path]:
     for q in ["NF-CSE-CIC-IDS2018", "NF-UNSW-NB15", "NetFlow-NIDS", "dhoogla"]:
         if try_download_huggingface_search(q, raw_dir):
             for ef in list(raw_dir.glob("*.parquet")) + list(raw_dir.glob("*.csv")):
-                update_manifest(dataset_key, ef, {"type": "huggingface_search", "query": q})
+                update_manifest(
+                    dataset_key, ef, {"type": "huggingface_search", "query": q}
+                )
             return raw_dir
 
     logger.warning(f"Could not automatically download {dataset_key}.")

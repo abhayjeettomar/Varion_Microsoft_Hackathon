@@ -19,7 +19,10 @@ def test_env_probe_exists():
     assert "python" in data
     assert "ram" in data
     assert "gpu" in data
-    assert data["gpu"]["xgboost_cuda_usable"] is True or data["gpu"]["xgboost_cuda_usable"] is False
+    assert (
+        data["gpu"]["xgboost_cuda_usable"] is True
+        or data["gpu"]["xgboost_cuda_usable"] is False
+    )
 
 
 def test_config_loader():
@@ -35,6 +38,7 @@ def test_config_loader():
 
 def test_seed_everything():
     import numpy as np
+
     seed_everything(1234)
     r1 = np.random.rand(5)
     seed_everything(1234)

@@ -6,15 +6,17 @@ Writes reports/data_audit/<dataset>.json and reports/data_audit/<dataset>.md.
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
+
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
-
 from varion_ml.logging_utils import logger
 
 
-def audit_dataset(dataset_dir: Path, dataset_name: str = "nfcsecicids2018v2") -> Dict[str, Any]:
+def audit_dataset(
+    dataset_dir: Path, dataset_name: str = "nfcsecicids2018v2"
+) -> dict[str, Any]:
     """
     Audit all parquet or csv files in dataset_dir and produce a comprehensive audit report.
     """
@@ -24,7 +26,7 @@ def audit_dataset(dataset_dir: Path, dataset_name: str = "nfcsecicids2018v2") ->
         raise FileNotFoundError(f"No parquet or csv files found in {dataset_dir}")
 
     total_rows = 0
-    column_dtypes: Dict[str, str] = {}
+    column_dtypes: dict[str, str] = {}
     file_summaries = []
 
     # First pass: check file metadata
@@ -45,7 +47,7 @@ def audit_dataset(dataset_dir: Path, dataset_name: str = "nfcsecicids2018v2") ->
     # For deep auditing (quantiles, duplicates, class distribution):
     # If dataset is huge (e.g. 18.8M rows), we sample or stream chunks for memory safety
     max_audit_rows = 500000  # 500k rows provides precise quantiles and exact duplicate estimates without OOM
-    
+
     # Read sample or full table
     dfs = []
     rows_read = 0
@@ -70,17 +72,20 @@ def audit_dataset(dataset_dir: Path, dataset_name: str = "nfcsecicids2018v2") ->
     logger.info(f"Loaded audit sample dataframe of shape: {df.shape}")
 
     # Detect label columns
-    label_cols = [c for c in df.columns if any(k in c.lower() for k in ["label", "attack", "class"])]
+    label_cols = [
+        c
+        for c in df.columns
+        if any(k in c.lower() for k in ["label", "attack", "class"])
+    ]
     logger.info(f"Detected label columns: {label_cols}")
 
     class_distribution = {}
-    binary_distribution = {}
     for lc in label_cols:
         counts = df[lc].value_counts().to_dict()
         pcts = (df[lc].value_counts(normalize=True) * 100).round(4).to_dict()
         class_distribution[lc] = {
             "counts": {str(k): int(v) for k, v in counts.items()},
-            "percentages": {str(k): float(v) for k, v in pcts.items()}
+            "percentages": {str(k): float(v) for k, v in pcts.items()},
         }
 
     # Missing & inf counts
@@ -174,7 +179,7 @@ def audit_dataset(dataset_dir: Path, dataset_name: str = "nfcsecicids2018v2") ->
     return audit_report
 
 
-def _generate_markdown_report(report: Dict[str, Any], out_path: Path) -> None:
+def _generate_markdown_report(report: dict[str, Any], out_path: Path) -> None:
     lines = [
         f"# Data Audit Report: {report['dataset_name']}",
         "",
@@ -197,16 +202,18 @@ def _generate_markdown_report(report: Dict[str, Any], out_path: Path) -> None:
             lines.append(f"| {cls_name} | {cnt:,} | {pct:.2f}% |")
         lines.append("")
 
-    lines.extend([
-        "## Identifier Columns",
-        f"- Identified candidates: `{report['identifier_candidates']}`",
-        "",
-        "## Constant & Near-Constant Columns",
-        f"- Constant: `{report['constant_columns']}`",
-        f"- Near-Constant (>99.9% dominant): `{report['near_constant_columns']}`",
-        "",
-        "## Column Data Types & Non-Zero Missing",
-    ])
+    lines.extend(
+        [
+            "## Identifier Columns",
+            f"- Identified candidates: `{report['identifier_candidates']}`",
+            "",
+            "## Constant & Near-Constant Columns",
+            f"- Constant: `{report['constant_columns']}`",
+            f"- Near-Constant (>99.9% dominant): `{report['near_constant_columns']}`",
+            "",
+            "## Column Data Types & Non-Zero Missing",
+        ]
+    )
 
     lines.append("| Column | Dtype | Missing Count | Inf Count |")
     lines.append("| :--- | :--- | :--- | :--- |")
@@ -219,6 +226,6 @@ def _generate_markdown_report(report: Dict[str, Any], out_path: Path) -> None:
         f.write("\n".join(lines))
 
 
-def run_audit(dataset_name: str = "nfcsecicids2018v2") -> Dict[str, Any]:
+def run_audit(dataset_name: str = "nfcsecicids2018v2") -> dict[str, Any]:
     dataset_dir = Path("ml/data/raw") / dataset_name
     return audit_dataset(dataset_dir, dataset_name)
