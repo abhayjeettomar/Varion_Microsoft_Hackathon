@@ -1,0 +1,38 @@
+{
+  "dataset_name": "nfcsecicids2018v2",
+  "sample_cleaned_rows": 10000,
+  "rules_applied": [
+    "inf_to_nan",
+    "clip_negative_physical_metrics",
+    "downcast_numeric_dtypes",
+    "standardize_column_map"
+  ],
+  "statistics": {
+    "initial_rows": 10000,
+    "initial_cols": 43,
+    "inf_replaced_count": 0,
+    "negative_values_clipped_count": 0,
+    "nan_count_post_clean": 0,
+    "constant_cols_dropped": [],
+    "dtypes_downcasted": {
+      "SRC_TO_DST_SECOND_BYTES": {
+        "from": "float64",
+        "to": "float32"
+      },
+      "DST_TO_SRC_SECOND_BYTES": {
+        "from": "float64",
+        "to": "float32"
+      },
+      "SRC_TO_DST_AVG_THROUGHPUT": {
+        "from": "int64",
+        "to": "uint32"
+      },
+      "DST_TO_SRC_AVG_THROUGHPUT": {
+        "from": "int64",
+        "to": "uint32"
+      }
+    },
+    "final_rows": 10000,
+    "final_cols": 43
+  }
+}
