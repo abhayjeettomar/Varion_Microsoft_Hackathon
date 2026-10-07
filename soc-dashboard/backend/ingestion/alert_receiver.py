@@ -264,3 +264,60 @@ def get_alert(alert_id: str, db: Session = Depends(get_db)):
         risk_score       = calculate_risk_score(alert, severity=alert.severity).risk_score,
     )
 
+
+@router.patch(
+    "/{alert_id}/status",
+    response_model=AlertResponse,
+    summary="Update alert status",
+    description="Update the lifecycle status of an alert (e.g. ACKNOWLEDGED, INVESTIGATING, RESOLVED).",
+)
+def update_alert_status_endpoint(
+    alert_id: str,
+    new_status: str = Query(..., alias="status"),
+    db: Session = Depends(get_db)
+):
+    """Update lifecycle status of an alert."""
+    try:
+        uid = uuid.UUID(alert_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid alert_id format. Must be a valid UUID."
+        )
+
+    alert = db.query(AlertModel).filter(AlertModel.id == uid).first()
+    if not alert:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Alert with id '{alert_id}' not found."
+        )
+
+    normalized_status = new_status.strip().upper()
+    valid_statuses = {"NEW", "ACKNOWLEDGED", "INVESTIGATING", "RESOLVED", "ESCALATED", "BENIGN_FLAGGED"}
+    if normalized_status not in valid_statuses:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Invalid status '{new_status}'. Must be one of {sorted(valid_statuses)}."
+        )
+
+    alert.status = normalized_status
+    db.commit()
+    db.refresh(alert)
+
+    return AlertResponse(
+        alert_id         = alert.id,
+        timestamp        = alert.timestamp,
+        source_ip        = alert.source_ip,
+        destination_ip   = alert.destination_ip,
+        source_port      = alert.source_port,
+        destination_port = alert.destination_port,
+        protocol         = alert.protocol,
+        attack_type      = alert.attack_type,
+        confidence       = alert.confidence,
+        severity         = alert.severity,
+        description      = alert.description,
+        status           = alert.status,
+        incident_id      = alert.incident_id,
+        risk_score       = calculate_risk_score(alert, severity=alert.severity).risk_score,
+    )
+

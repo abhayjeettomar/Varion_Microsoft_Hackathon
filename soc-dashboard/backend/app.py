@@ -91,10 +91,18 @@ app.include_router(system_router)
 app.include_router(layer2_router)
 
 
-# Mount frontend static files if directory exists (prefer built React bundle in dist/)
+# Mount frontend static files if directory exists (prefer varion-frontend built React bundle in dist/)
+varion_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "varion-frontend", "dist"))
 frontend_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "dist"))
 frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
-target_frontend = frontend_dist if os.path.isdir(frontend_dist) else frontend_dir
+
+if os.path.isdir(varion_dist):
+    target_frontend = varion_dist
+elif os.path.isdir(frontend_dist):
+    target_frontend = frontend_dist
+else:
+    target_frontend = frontend_dir
+
 if os.path.isdir(target_frontend):
     app.mount("/dashboard", StaticFiles(directory=target_frontend, html=True), name="frontend")
 
