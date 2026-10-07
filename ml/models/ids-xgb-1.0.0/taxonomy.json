@@ -1,0 +1,179 @@
+{
+  "families": [
+    "benign",
+    "dos_ddos",
+    "brute_force",
+    "bot",
+    "infiltration",
+    "web_attack",
+    "reconnaissance",
+    "exploit",
+    "fuzzer",
+    "backdoor",
+    "worms",
+    "shellcode",
+    "generic",
+    "analysis",
+    "other_attack"
+  ],
+  "severity_weights": {
+    "benign": 0,
+    "reconnaissance": 30,
+    "fuzzer": 40,
+    "generic": 40,
+    "analysis": 45,
+    "brute_force": 60,
+    "dos_ddos": 75,
+    "exploit": 80,
+    "bot": 85,
+    "web_attack": 85,
+    "infiltration": 95,
+    "backdoor": 95,
+    "shellcode": 95,
+    "worms": 95,
+    "other_attack": 50,
+    "unknown_attack": 70
+  },
+  "mappings": {
+    "benign": {
+      "binary_label": "benign",
+      "family": "benign"
+    },
+    "normal": {
+      "binary_label": "benign",
+      "family": "benign"
+    },
+    "bot": {
+      "binary_label": "attack",
+      "family": "bot"
+    },
+    "brute force -web": {
+      "binary_label": "attack",
+      "family": "web_attack"
+    },
+    "brute force -xss": {
+      "binary_label": "attack",
+      "family": "web_attack"
+    },
+    "sql injection": {
+      "binary_label": "attack",
+      "family": "web_attack"
+    },
+    "ddos attacks-loic-http": {
+      "binary_label": "attack",
+      "family": "dos_ddos"
+    },
+    "ddos attack-loic-udp": {
+      "binary_label": "attack",
+      "family": "dos_ddos"
+    },
+    "ddos attack-hoic": {
+      "binary_label": "attack",
+      "family": "dos_ddos"
+    },
+    "dos attacks-goldeneye": {
+      "binary_label": "attack",
+      "family": "dos_ddos"
+    },
+    "dos attacks-hulk": {
+      "binary_label": "attack",
+      "family": "dos_ddos"
+    },
+    "dos attacks-slowhttptest": {
+      "binary_label": "attack",
+      "family": "dos_ddos"
+    },
+    "dos attacks-slowloris": {
+      "binary_label": "attack",
+      "family": "dos_ddos"
+    },
+    "ftp-bruteforce": {
+      "binary_label": "attack",
+      "family": "brute_force"
+    },
+    "ssh-bruteforce": {
+      "binary_label": "attack",
+      "family": "brute_force"
+    },
+    "infiltration": {
+      "binary_label": "attack",
+      "family": "infiltration"
+    },
+    "infilteration": {
+      "binary_label": "attack",
+      "family": "infiltration"
+    },
+    "ddos": {
+      "binary_label": "attack",
+      "family": "dos_ddos"
+    },
+    "dos": {
+      "binary_label": "attack",
+      "family": "dos_ddos"
+    },
+    "ftp-patator": {
+      "binary_label": "attack",
+      "family": "brute_force"
+    },
+    "ssh-patator": {
+      "binary_label": "attack",
+      "family": "brute_force"
+    },
+    "portscan": {
+      "binary_label": "attack",
+      "family": "reconnaissance"
+    },
+    "heartbleed": {
+      "binary_label": "attack",
+      "family": "exploit"
+    },
+    "reconnaissance": {
+      "binary_label": "attack",
+      "family": "reconnaissance"
+    },
+    "backdoor": {
+      "binary_label": "attack",
+      "family": "backdoor"
+    },
+    "backdoors": {
+      "binary_label": "attack",
+      "family": "backdoor"
+    },
+    "exploits": {
+      "binary_label": "attack",
+      "family": "exploit"
+    },
+    "exploit": {
+      "binary_label": "attack",
+      "family": "exploit"
+    },
+    "analysis": {
+      "binary_label": "attack",
+      "family": "analysis"
+    },
+    "fuzzers": {
+      "binary_label": "attack",
+      "family": "fuzzer"
+    },
+    "fuzzer": {
+      "binary_label": "attack",
+      "family": "fuzzer"
+    },
+    "worms": {
+      "binary_label": "attack",
+      "family": "worms"
+    },
+    "worm": {
+      "binary_label": "attack",
+      "family": "worms"
+    },
+    "shellcode": {
+      "binary_label": "attack",
+      "family": "shellcode"
+    },
+    "generic": {
+      "binary_label": "attack",
+      "family": "generic"
+    }
+  }
+}

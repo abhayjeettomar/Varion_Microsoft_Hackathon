@@ -1,0 +1,52 @@
+# Master Base Configuration for VARION ML Detection Layer (Layer 2)
+profile: "base"
+seed: 42
+
+paths:
+  raw_dir: "ml/data/raw"
+  interim_dir: "ml/data/interim"
+  processed_dir: "ml/data/processed"
+  models_dir: "ml/models"
+  reports_dir: "ml/reports"
+  contracts_dir: "contracts"
+
+hardware:
+  n_jobs: -1
+  use_gpu: true
+  batch_size: 10000
+  max_memory_gb: 12.0
+
+data:
+  primary_dataset: "nfcsecicids2018v2"
+  drop_identifier_cols: ["flow_id", "src_ip", "dst_ip", "timestamp", "raw_ref", "community_id", "zeek_uid"]
+  port_handling: "bucket" # "raw", "drop", "bucket"
+
+preprocessing:
+  winsorize_quantile: 0.999
+  log1p_features:
+    - "IN_BYTES"
+    - "OUT_BYTES"
+    - "IN_PKTS"
+    - "OUT_PKTS"
+    - "FLOW_DURATION_MILLISECONDS"
+
+sampling:
+  keep_all_attacks: true
+  benign_sample_ratio: 1.0 # adjusted by profile
+
+operational:
+  high_recall_min: 0.95
+  low_fpr_max: 0.01
+  balanced_f_beta: 1.0
+  prevalence_simulations: [0.1195, 0.01, 0.001] # measured, 1%, 0.1%
+
+abstain:
+  min_family_confidence: 0.60
+  ood_anomaly_threshold: 0.85
+  max_entropy: 1.5
+
+drift:
+  psi_warning: 0.10
+  psi_drift: 0.20
+  ks_pvalue_threshold: 0.01
+  sustained_windows_required: 3

@@ -1,0 +1,478 @@
+{
+  "version": "1.0.0",
+  "dataset_origin": "nfcsecicids2018v2",
+  "total_fields": 43,
+  "feature_count_for_model": 40,
+  "fields": {
+    "L4_SRC_PORT": {
+      "name": "L4_SRC_PORT",
+      "role": "port_feature",
+      "dtype": "int",
+      "units": "port_number",
+      "description": "Layer 4 transport source port",
+      "allowed_range": [
+        0.0,
+        65311.0
+      ]
+    },
+    "L4_DST_PORT": {
+      "name": "L4_DST_PORT",
+      "role": "port_feature",
+      "dtype": "int",
+      "units": "port_number",
+      "description": "Layer 4 transport destination port",
+      "allowed_range": [
+        0.0,
+        8885.01000000001
+      ]
+    },
+    "PROTOCOL": {
+      "name": "PROTOCOL",
+      "role": "categorical_feature",
+      "dtype": "int",
+      "units": "iana_protocol_num",
+      "description": "IP protocol number (e.g. 6=TCP, 17=UDP)",
+      "allowed_range": [
+        1.0,
+        17.0
+      ]
+    },
+    "L7_PROTO": {
+      "name": "L7_PROTO",
+      "role": "categorical_feature",
+      "dtype": "float",
+      "units": "l7_proto_id",
+      "description": "Layer 7 application protocol identifier",
+      "allowed_range": [
+        0.0,
+        111.0
+      ]
+    },
+    "IN_BYTES": {
+      "name": "IN_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bytes",
+      "description": "Incoming bytes from source to destination",
+      "allowed_range": [
+        28.0,
+        4293.0
+      ]
+    },
+    "IN_PKTS": {
+      "name": "IN_PKTS",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "packets",
+      "description": "Incoming packets from source to destination",
+      "allowed_range": [
+        1.0,
+        37.0
+      ]
+    },
+    "OUT_BYTES": {
+      "name": "OUT_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bytes",
+      "description": "Outgoing bytes from destination to source",
+      "allowed_range": [
+        0.0,
+        34780.01000000001
+      ]
+    },
+    "OUT_PKTS": {
+      "name": "OUT_PKTS",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "packets",
+      "description": "Outgoing packets from destination to source",
+      "allowed_range": [
+        0.0,
+        50.0
+      ]
+    },
+    "TCP_FLAGS": {
+      "name": "TCP_FLAGS",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "bitmask",
+      "description": "Cumulative TCP control flags observed in flow",
+      "allowed_range": [
+        0.0,
+        223.0
+      ]
+    },
+    "CLIENT_TCP_FLAGS": {
+      "name": "CLIENT_TCP_FLAGS",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "bitmask",
+      "description": "TCP flags sent by client initiator",
+      "allowed_range": [
+        0.0,
+        223.0
+      ]
+    },
+    "SERVER_TCP_FLAGS": {
+      "name": "SERVER_TCP_FLAGS",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "bitmask",
+      "description": "TCP flags sent by server responder",
+      "allowed_range": [
+        0.0,
+        94.0
+      ]
+    },
+    "FLOW_DURATION_MILLISECONDS": {
+      "name": "FLOW_DURATION_MILLISECONDS",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "milliseconds",
+      "description": "Total flow duration",
+      "allowed_range": [
+        0.0,
+        4294963.0
+      ]
+    },
+    "DURATION_IN": {
+      "name": "DURATION_IN",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "milliseconds",
+      "description": "Client-to-server active transmission duration",
+      "allowed_range": [
+        0.0,
+        297.0
+      ]
+    },
+    "DURATION_OUT": {
+      "name": "DURATION_OUT",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "milliseconds",
+      "description": "Server-to-client active transmission duration",
+      "allowed_range": [
+        0.0,
+        281.0
+      ]
+    },
+    "MIN_TTL": {
+      "name": "MIN_TTL",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "hops",
+      "description": "Minimum observed IP Time-To-Live",
+      "allowed_range": [
+        0.0,
+        128.0
+      ]
+    },
+    "MAX_TTL": {
+      "name": "MAX_TTL",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "hops",
+      "description": "Maximum observed IP Time-To-Live",
+      "allowed_range": [
+        0.0,
+        128.0
+      ]
+    },
+    "LONGEST_FLOW_PKT": {
+      "name": "LONGEST_FLOW_PKT",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bytes",
+      "description": "Largest packet size observed in flow",
+      "allowed_range": [
+        28.0,
+        1500.0
+      ]
+    },
+    "SHORTEST_FLOW_PKT": {
+      "name": "SHORTEST_FLOW_PKT",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bytes",
+      "description": "Smallest packet size observed in flow",
+      "allowed_range": [
+        28.0,
+        101.0
+      ]
+    },
+    "MIN_IP_PKT_LEN": {
+      "name": "MIN_IP_PKT_LEN",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bytes",
+      "description": "Minimum IP packet header + payload length",
+      "allowed_range": [
+        0.0,
+        96.0
+      ]
+    },
+    "MAX_IP_PKT_LEN": {
+      "name": "MAX_IP_PKT_LEN",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bytes",
+      "description": "Maximum IP packet header + payload length",
+      "allowed_range": [
+        28.0,
+        1500.0
+      ]
+    },
+    "SRC_TO_DST_SECOND_BYTES": {
+      "name": "SRC_TO_DST_SECOND_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bytes_per_sec",
+      "description": "Source to destination byte rate",
+      "allowed_range": [
+        0.0,
+        92434.0
+      ]
+    },
+    "DST_TO_SRC_SECOND_BYTES": {
+      "name": "DST_TO_SRC_SECOND_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bytes_per_sec",
+      "description": "Destination to source byte rate",
+      "allowed_range": [
+        0.0,
+        521095.0
+      ]
+    },
+    "RETRANSMITTED_IN_BYTES": {
+      "name": "RETRANSMITTED_IN_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bytes",
+      "description": "Retransmitted incoming bytes",
+      "allowed_range": [
+        0.0,
+        701.0
+      ]
+    },
+    "RETRANSMITTED_IN_PKTS": {
+      "name": "RETRANSMITTED_IN_PKTS",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "packets",
+      "description": "Retransmitted incoming packets",
+      "allowed_range": [
+        0.0,
+        11.0
+      ]
+    },
+    "RETRANSMITTED_OUT_BYTES": {
+      "name": "RETRANSMITTED_OUT_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bytes",
+      "description": "Retransmitted outgoing bytes",
+      "allowed_range": [
+        0.0,
+        1213.0
+      ]
+    },
+    "RETRANSMITTED_OUT_PKTS": {
+      "name": "RETRANSMITTED_OUT_PKTS",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "packets",
+      "description": "Retransmitted outgoing packets",
+      "allowed_range": [
+        0.0,
+        2.0
+      ]
+    },
+    "SRC_TO_DST_AVG_THROUGHPUT": {
+      "name": "SRC_TO_DST_AVG_THROUGHPUT",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bits_per_sec",
+      "description": "Source to destination average throughput",
+      "allowed_range": [
+        0.0,
+        25312000.0
+      ]
+    },
+    "DST_TO_SRC_AVG_THROUGHPUT": {
+      "name": "DST_TO_SRC_AVG_THROUGHPUT",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "bits_per_sec",
+      "description": "Destination to source average throughput",
+      "allowed_range": [
+        0.0,
+        154880080.00000006
+      ]
+    },
+    "NUM_PKTS_UP_TO_128_BYTES": {
+      "name": "NUM_PKTS_UP_TO_128_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "packets",
+      "description": "Packets <= 128 bytes in size",
+      "allowed_range": [
+        0.0,
+        50.0
+      ]
+    },
+    "NUM_PKTS_128_TO_256_BYTES": {
+      "name": "NUM_PKTS_128_TO_256_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "packets",
+      "description": "Packets 128 - 256 bytes",
+      "allowed_range": [
+        0.0,
+        7.0
+      ]
+    },
+    "NUM_PKTS_256_TO_512_BYTES": {
+      "name": "NUM_PKTS_256_TO_512_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "packets",
+      "description": "Packets 256 - 512 bytes",
+      "allowed_range": [
+        0.0,
+        6.0
+      ]
+    },
+    "NUM_PKTS_512_TO_1024_BYTES": {
+      "name": "NUM_PKTS_512_TO_1024_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "packets",
+      "description": "Packets 512 - 1024 bytes",
+      "allowed_range": [
+        0.0,
+        5.0
+      ]
+    },
+    "NUM_PKTS_1024_TO_1514_BYTES": {
+      "name": "NUM_PKTS_1024_TO_1514_BYTES",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "packets",
+      "description": "Packets 1024 - 1514 bytes",
+      "allowed_range": [
+        0.0,
+        21.0
+      ]
+    },
+    "TCP_WIN_MAX_IN": {
+      "name": "TCP_WIN_MAX_IN",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "bytes",
+      "description": "Maximum incoming TCP window size",
+      "allowed_range": [
+        0.0,
+        65535.0
+      ]
+    },
+    "TCP_WIN_MAX_OUT": {
+      "name": "TCP_WIN_MAX_OUT",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "bytes",
+      "description": "Maximum outgoing TCP window size",
+      "allowed_range": [
+        0.0,
+        64860.0
+      ]
+    },
+    "ICMP_TYPE": {
+      "name": "ICMP_TYPE",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "icmp_type",
+      "description": "ICMP message type",
+      "allowed_range": [
+        0.0,
+        55552.0
+      ]
+    },
+    "ICMP_IPV4_TYPE": {
+      "name": "ICMP_IPV4_TYPE",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "icmp_type",
+      "description": "ICMP IPv4 control message type",
+      "allowed_range": [
+        0.0,
+        217.0
+      ]
+    },
+    "DNS_QUERY_ID": {
+      "name": "DNS_QUERY_ID",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "transaction_id",
+      "description": "DNS transaction identifier",
+      "allowed_range": [
+        0.0,
+        63965.0
+      ]
+    },
+    "DNS_QUERY_TYPE": {
+      "name": "DNS_QUERY_TYPE",
+      "role": "numeric_feature",
+      "dtype": "int",
+      "units": "rr_type",
+      "description": "DNS record request type",
+      "allowed_range": [
+        0.0,
+        28.0
+      ]
+    },
+    "DNS_TTL_ANSWER": {
+      "name": "DNS_TTL_ANSWER",
+      "role": "numeric_feature",
+      "dtype": "float",
+      "units": "seconds",
+      "description": "DNS response Time-To-Live",
+      "allowed_range": [
+        0.0,
+        60.0
+      ]
+    },
+    "FTP_COMMAND_RET_CODE": {
+      "name": "FTP_COMMAND_RET_CODE",
+      "role": "ignored_constant",
+      "dtype": "float",
+      "units": "code",
+      "description": "FTP response code (constant 0 in dataset)",
+      "allowed_range": [
+        0.0,
+        0.0
+      ]
+    },
+    "Label": {
+      "name": "Label",
+      "role": "binary_label",
+      "dtype": "int",
+      "units": "binary_flag",
+      "description": "Ground truth binary label (0=benign, 1=attack)",
+      "allowed_range": [
+        0.0,
+        1.0
+      ]
+    },
+    "Attack": {
+      "name": "Attack",
+      "role": "multiclass_label",
+      "dtype": "str",
+      "units": "category_name",
+      "description": "Ground truth granular attack category name",
+      "allowed_range": null
+    }
+  }
+}

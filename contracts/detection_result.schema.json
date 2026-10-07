@@ -1,0 +1,136 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Layer2ToLayer3DetectionResult",
+  "description": "JSON contract for Layer 2 ML Detection output to Layer 3 SOC Platform (Team VARION, Microsoft Innovate 2026)",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Unique event identifier for tracking and correlation"
+    },
+    "prediction": {
+      "type": "string",
+      "enum": ["attack", "normal", "unknown"],
+      "description": "Primary binary/tri-state classification decision"
+    },
+    "attack_type": {
+      "type": "string",
+      "description": "Classified attack family from unified taxonomy, or 'benign', or 'unknown_attack'"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Confidence score of the classification"
+    },
+    "anomaly_score": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Normalized anomaly/novelty score from unsupervised component (0=normal, 1=highly anomalous)"
+    },
+    "risk_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Deterministic composite operational risk rating 0-100"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Human-readable evidence statements derived deterministically from top SHAP feature attributions"
+    },
+    "model_version": {
+      "type": "string",
+      "description": "Model registry version tag (e.g. ids-xgb-1.0.0)"
+    },
+    "latency_ms": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Measured inference latency in milliseconds for this request"
+    },
+    "flow_id": {
+      "type": "string",
+      "description": "Original flow_id passed from Layer 1"
+    },
+    "threshold_used": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Operating threshold applied to calibrated attack probability"
+    },
+    "calibrated": {
+      "type": "boolean",
+      "description": "Whether probability calibration was applied"
+    },
+    "family_probabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 1.0
+      },
+      "description": "Multi-class probability distribution across all trained attack families"
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["alert", "suppress", "abstain_unknown"],
+      "description": "SOC advisory action decision"
+    },
+    "data_quality": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["ok", "issues"],
+      "description": "Data quality assessment of input features"
+    },
+    "top_features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "feature": {
+            "type": "string"
+          },
+          "shap": {
+            "type": "number"
+          },
+          "value": {
+            "type": ["number", "string", "null"]
+          }
+        },
+        "required": ["feature", "shap", "value"]
+      },
+      "description": "Top feature attributions pushing toward attack score"
+    },
+    "auto_block": {
+      "type": "boolean",
+      "enum": [false],
+      "description": "Always false; product is advisory only with no automated blocking path"
+    }
+  },
+  "required": [
+    "event_id",
+    "prediction",
+    "attack_type",
+    "confidence",
+    "anomaly_score",
+    "risk_score",
+    "evidence",
+    "model_version",
+    "latency_ms",
+    "auto_block"
+  ],
+  "additionalProperties": true
+}

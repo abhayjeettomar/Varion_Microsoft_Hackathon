@@ -1,0 +1,656 @@
+{
+  "sample_size": 6869,
+  "feature_profiles": {
+    "L4_SRC_PORT": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 65533.0,
+      "median": 54619.0,
+      "q99": 65223.28,
+      "bin_edges": [
+        0.0,
+        42489.2,
+        50166.8,
+        51523.2,
+        52921.6,
+        54619.0,
+        56539.4,
+        58604.6,
+        60873.8,
+        63167.4,
+        65533.0
+      ],
+      "missing_rate": 0.0
+    },
+    "L4_DST_PORT": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 65129.0,
+      "median": 80.0,
+      "q99": 5355.0,
+      "bin_edges": [
+        0.0,
+        53.0,
+        80.0,
+        443.0,
+        445.0,
+        3389.0,
+        65129.0
+      ],
+      "missing_rate": 0.0
+    },
+    "PROTOCOL": {
+      "dtype": "numeric",
+      "min": 1.0,
+      "max": 17.0,
+      "median": 6.0,
+      "q99": 17.0,
+      "bin_edges": [
+        1.0,
+        6.0,
+        17.0
+      ],
+      "missing_rate": 0.0
+    },
+    "L7_PROTO": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 182.0,
+      "median": 5.11899995803833,
+      "q99": 92.0,
+      "bin_edges": [
+        0.0,
+        5.11899995803833,
+        5.239999771118164,
+        7.0,
+        41.0,
+        182.0
+      ],
+      "missing_rate": 0.0
+    },
+    "IN_BYTES": {
+      "dtype": "numeric",
+      "min": 40.0,
+      "max": 11177880.0,
+      "median": 496.0,
+      "q99": 5254.479999999996,
+      "bin_edges": [
+        40.0,
+        63.0,
+        69.0,
+        76.0,
+        152.0,
+        496.0,
+        551.0,
+        1277.5999999999995,
+        1540.4000000000005,
+        2294.0,
+        11177880.0
+      ],
+      "missing_rate": 0.0
+    },
+    "IN_PKTS": {
+      "dtype": "numeric",
+      "min": 1.0,
+      "max": 186298.0,
+      "median": 5.0,
+      "q99": 43.0,
+      "bin_edges": [
+        1.0,
+        3.0,
+        5.0,
+        8.0,
+        11.0,
+        20.0,
+        186298.0
+      ],
+      "missing_rate": 0.0
+    },
+    "OUT_BYTES": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 1651936.0,
+      "median": 1136.0,
+      "q99": 32703.279999999868,
+      "bin_edges": [
+        0.0,
+        88.0,
+        122.0,
+        153.0,
+        294.0,
+        1136.0,
+        1147.0,
+        1721.0,
+        2139.0,
+        4864.0,
+        1651936.0
+      ],
+      "missing_rate": 0.0
+    },
+    "OUT_PKTS": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 1139.0,
+      "median": 5.0,
+      "q99": 53.31999999999971,
+      "bin_edges": [
+        0.0,
+        1.0,
+        3.0,
+        5.0,
+        7.0,
+        10.0,
+        20.0,
+        1139.0
+      ],
+      "missing_rate": 0.0
+    },
+    "TCP_FLAGS": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 223.0,
+      "median": 27.0,
+      "q99": 223.0,
+      "bin_edges": [
+        0.0,
+        23.0,
+        27.0,
+        31.0,
+        219.0,
+        222.0,
+        223.0
+      ],
+      "missing_rate": 0.0
+    },
+    "CLIENT_TCP_FLAGS": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 223.0,
+      "median": 27.0,
+      "q99": 223.0,
+      "bin_edges": [
+        0.0,
+        19.0,
+        27.0,
+        30.0,
+        219.0,
+        222.0,
+        223.0
+      ],
+      "missing_rate": 0.0
+    },
+    "SERVER_TCP_FLAGS": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 222.0,
+      "median": 26.0,
+      "q99": 94.0,
+      "bin_edges": [
+        0.0,
+        22.0,
+        26.0,
+        27.0,
+        30.0,
+        222.0
+      ],
+      "missing_rate": 0.0
+    },
+    "FLOW_DURATION_MILLISECONDS": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 4294965.0,
+      "median": 0.0,
+      "q99": 4294964.0,
+      "bin_edges": [
+        0.0,
+        4250630.399999952,
+        4294886.4,
+        4294951.0,
+        4294965.0
+      ],
+      "missing_rate": 0.0
+    },
+    "DURATION_IN": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 101968.0,
+      "median": 0.0,
+      "q99": 328.0,
+      "bin_edges": [
+        0.0,
+        16.0,
+        82.0,
+        101968.0
+      ],
+      "missing_rate": 0.0
+    },
+    "DURATION_OUT": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 2486.0,
+      "median": 0.0,
+      "q99": 313.0,
+      "bin_edges": [
+        0.0,
+        15.0,
+        70.0,
+        2486.0
+      ],
+      "missing_rate": 0.0
+    },
+    "MIN_TTL": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 236.0,
+      "median": 101.0,
+      "q99": 128.0,
+      "bin_edges": [
+        0.0,
+        39.40000000000009,
+        95.0,
+        101.0,
+        112.0,
+        127.0,
+        128.0,
+        236.0
+      ],
+      "missing_rate": 0.0
+    },
+    "MAX_TTL": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 236.0,
+      "median": 101.0,
+      "q99": 128.0,
+      "bin_edges": [
+        0.0,
+        40.0,
+        95.0,
+        101.0,
+        112.0,
+        127.0,
+        128.0,
+        236.0
+      ],
+      "missing_rate": 0.0
+    },
+    "LONGEST_FLOW_PKT": {
+      "dtype": "numeric",
+      "min": 32.0,
+      "max": 1500.0,
+      "median": 975.0,
+      "q99": 1500.0,
+      "bin_edges": [
+        32.0,
+        81.0,
+        101.0,
+        139.0,
+        183.0,
+        975.0,
+        987.0,
+        1195.0,
+        1219.0,
+        1500.0
+      ],
+      "missing_rate": 0.0
+    },
+    "SHORTEST_FLOW_PKT": {
+      "dtype": "numeric",
+      "min": 32.0,
+      "max": 1478.0,
+      "median": 40.0,
+      "q99": 93.0,
+      "bin_edges": [
+        32.0,
+        40.0,
+        52.0,
+        60.0,
+        67.0,
+        71.0,
+        1478.0
+      ],
+      "missing_rate": 0.0
+    },
+    "MIN_IP_PKT_LEN": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 117.0,
+      "median": 40.0,
+      "q99": 92.0,
+      "bin_edges": [
+        0.0,
+        40.0,
+        52.0,
+        60.0,
+        66.0,
+        71.0,
+        117.0
+      ],
+      "missing_rate": 0.0
+    },
+    "MAX_IP_PKT_LEN": {
+      "dtype": "numeric",
+      "min": 32.0,
+      "max": 1500.0,
+      "median": 975.0,
+      "q99": 1500.0,
+      "bin_edges": [
+        32.0,
+        81.0,
+        101.0,
+        139.0,
+        183.0,
+        975.0,
+        987.0,
+        1195.0,
+        1219.0,
+        1500.0
+      ],
+      "missing_rate": 0.0
+    },
+    "SRC_TO_DST_SECOND_BYTES": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": Infinity,
+      "median": 498.0,
+      "q99": 6239441.239999995,
+      "bin_edges": [
+        0.0,
+        64.0,
+        70.0,
+        118.0,
+        164.0,
+        498.0,
+        553.0,
+        1370.0,
+        1564.0,
+        2557.2,
+        NaN
+      ],
+      "missing_rate": 0.0
+    },
+    "DST_TO_SRC_SECOND_BYTES": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 11607114514432.0,
+      "median": 1136.0,
+      "q99": 12034828.64,
+      "bin_edges": [
+        0.0,
+        88.0,
+        127.0,
+        160.0,
+        314.40000000000055,
+        1136.0,
+        1147.0,
+        1721.0,
+        2174.800000000004,
+        5691.199999999999,
+        11607114514432.0
+      ],
+      "missing_rate": 0.0
+    },
+    "RETRANSMITTED_IN_BYTES": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 11024.0,
+      "median": 0.0,
+      "q99": 784.0,
+      "bin_edges": [
+        0.0,
+        11024.0
+      ],
+      "missing_rate": 0.0
+    },
+    "RETRANSMITTED_IN_PKTS": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 64.0,
+      "median": 0.0,
+      "q99": 11.0,
+      "bin_edges": [
+        0.0,
+        64.0
+      ],
+      "missing_rate": 0.0
+    },
+    "RETRANSMITTED_OUT_BYTES": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 25500.0,
+      "median": 0.0,
+      "q99": 1213.0,
+      "bin_edges": [
+        0.0,
+        25500.0
+      ],
+      "missing_rate": 0.0
+    },
+    "RETRANSMITTED_OUT_PKTS": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 60.0,
+      "median": 0.0,
+      "q99": 2.0,
+      "bin_edges": [
+        0.0,
+        60.0
+      ],
+      "missing_rate": 0.0
+    },
+    "SRC_TO_DST_AVG_THROUGHPUT": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 674264000.0,
+      "median": 632000.0,
+      "q99": 25450239.999999993,
+      "bin_edges": [
+        0.0,
+        96000.0,
+        320000.0,
+        504000.0,
+        552000.0,
+        632000.0,
+        1056000.0,
+        2329599.9999999693,
+        11040000.0,
+        12768000.0,
+        674264000.0
+      ],
+      "missing_rate": 0.0
+    },
+    "DST_TO_SRC_AVG_THROUGHPUT": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 3632256000.0,
+      "median": 1248000.0,
+      "q99": 95001279.99999985,
+      "bin_edges": [
+        0.0,
+        176000.0,
+        504000.0,
+        736000.0,
+        1016000.0,
+        1248000.0,
+        1864000.0,
+        4048000.0,
+        14952000.0,
+        19015999.99999994,
+        3632256000.0
+      ],
+      "missing_rate": 0.0
+    },
+    "NUM_PKTS_UP_TO_128_BYTES": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 186298.0,
+      "median": 8.0,
+      "q99": 61.0,
+      "bin_edges": [
+        0.0,
+        1.0,
+        2.0,
+        6.0,
+        8.0,
+        11.0,
+        15.0,
+        32.0,
+        186298.0
+      ],
+      "missing_rate": 0.0
+    },
+    "NUM_PKTS_128_TO_256_BYTES": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 183.0,
+      "median": 0.0,
+      "q99": 7.0,
+      "bin_edges": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        183.0
+      ],
+      "missing_rate": 0.0
+    },
+    "NUM_PKTS_256_TO_512_BYTES": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 141.0,
+      "median": 0.0,
+      "q99": 7.0,
+      "bin_edges": [
+        0.0,
+        1.0,
+        2.0,
+        141.0
+      ],
+      "missing_rate": 0.0
+    },
+    "NUM_PKTS_512_TO_1024_BYTES": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 41.0,
+      "median": 1.0,
+      "q99": 5.0,
+      "bin_edges": [
+        0.0,
+        1.0,
+        2.0,
+        41.0
+      ],
+      "missing_rate": 0.0
+    },
+    "NUM_PKTS_1024_TO_1514_BYTES": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 1097.0,
+      "median": 0.0,
+      "q99": 20.31999999999971,
+      "bin_edges": [
+        0.0,
+        1.0,
+        1097.0
+      ],
+      "missing_rate": 0.0
+    },
+    "TCP_WIN_MAX_IN": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 65535.0,
+      "median": 8192.0,
+      "q99": 65535.0,
+      "bin_edges": [
+        0.0,
+        8192.0,
+        16700.399999999998,
+        64240.0,
+        65535.0
+      ],
+      "missing_rate": 0.0
+    },
+    "TCP_WIN_MAX_OUT": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 65535.0,
+      "median": 26847.0,
+      "q99": 64261.75999999998,
+      "bin_edges": [
+        0.0,
+        8192.0,
+        26847.0,
+        26883.0,
+        31088.0,
+        64000.0,
+        65535.0
+      ],
+      "missing_rate": 0.0
+    },
+    "ICMP_TYPE": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 65024.0,
+      "median": 0.0,
+      "q99": 56913.919999999925,
+      "bin_edges": [
+        0.0,
+        65024.0
+      ],
+      "missing_rate": 0.0
+    },
+    "ICMP_IPV4_TYPE": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 254.0,
+      "median": 0.0,
+      "q99": 222.3199999999997,
+      "bin_edges": [
+        0.0,
+        254.0
+      ],
+      "missing_rate": 0.0
+    },
+    "DNS_QUERY_ID": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 65523.0,
+      "median": 0.0,
+      "q99": 63459.88,
+      "bin_edges": [
+        0.0,
+        9614.19999999999,
+        28553.600000000013,
+        46833.59999999999,
+        65523.0
+      ],
+      "missing_rate": 0.0
+    },
+    "DNS_QUERY_TYPE": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 255.0,
+      "median": 0.0,
+      "q99": 28.0,
+      "bin_edges": [
+        0.0,
+        1.0,
+        255.0
+      ],
+      "missing_rate": 0.0
+    },
+    "DNS_TTL_ANSWER": {
+      "dtype": "numeric",
+      "min": 0.0,
+      "max": 60.0,
+      "median": 0.0,
+      "q99": 60.0,
+      "bin_edges": [
+        0.0,
+        20.0,
+        60.0
+      ],
+      "missing_rate": 0.0
+    }
+  }
+}

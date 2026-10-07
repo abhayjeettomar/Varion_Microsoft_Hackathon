@@ -1,0 +1,21 @@
+profile: "smoke"
+inherits: "base.yaml"
+
+sampling:
+  mode: "stratified_fraction"
+  sample_fraction: 0.01
+  max_sample_rows: 10000
+  keep_all_attacks: true
+
+training:
+  n_estimators: 25
+  max_depth: 6
+  early_stopping_rounds: 5
+  cv_folds: 2
+
+tuning:
+  n_trials: 3
+  timeout_seconds: 60
+
+bootstrap:
+  n_resamples: 50

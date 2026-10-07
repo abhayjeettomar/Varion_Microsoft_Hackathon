@@ -1,0 +1,89 @@
+{
+  "results": {
+    "1_None": {
+      "threshold": 0.5,
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "f1": 0.9988165680473373,
+      "precision": 0.9976359338061466,
+      "recall": 1.0,
+      "fpr": 0.0009523809523809524,
+      "fnr": 0.0,
+      "accuracy": 0.9993206521739131,
+      "balanced_accuracy": 0.9995238095238095,
+      "mcc": 0.9983415269061879,
+      "brier_score": 0.0003779664111789316,
+      "ece": 0.0015572325298268445,
+      "confusion_matrix": {
+        "tn": 1049,
+        "fp": 1,
+        "fn": 0,
+        "tp": 422
+      }
+    },
+    "2_Class_Weights": {
+      "threshold": 0.5,
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "fpr": 0.0,
+      "fnr": 0.0,
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "mcc": 1.0,
+      "brier_score": 0.00013741402653977275,
+      "ece": 0.0011415895444809828,
+      "confusion_matrix": {
+        "tn": 1050,
+        "fp": 0,
+        "fn": 0,
+        "tp": 422
+      }
+    },
+    "3_Random_Undersampling": {
+      "threshold": 0.5,
+      "pr_auc": 0.9999548353775436,
+      "roc_auc": 0.9999819453847889,
+      "f1": 0.9988165680473373,
+      "precision": 0.9976359338061466,
+      "recall": 1.0,
+      "fpr": 0.0009523809523809524,
+      "fnr": 0.0,
+      "accuracy": 0.9993206521739131,
+      "balanced_accuracy": 0.9995238095238095,
+      "mcc": 0.9983415269061879,
+      "brier_score": 0.0007295053801499307,
+      "ece": 0.000914472939455101,
+      "confusion_matrix": {
+        "tn": 1049,
+        "fp": 1,
+        "fn": 0,
+        "tp": 422
+      }
+    },
+    "4_SMOTE": {
+      "threshold": 0.5,
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "f1": 0.9988165680473373,
+      "precision": 0.9976359338061466,
+      "recall": 1.0,
+      "fpr": 0.0009523809523809524,
+      "fnr": 0.0,
+      "accuracy": 0.9993206521739131,
+      "balanced_accuracy": 0.9995238095238095,
+      "mcc": 0.9983415269061879,
+      "brier_score": 0.00032568443566560745,
+      "ece": 0.0014641389286186059,
+      "confusion_matrix": {
+        "tn": 1049,
+        "fp": 1,
+        "fn": 0,
+        "tp": 422
+      }
+    }
+  },
+  "winner": "1_None"
+}

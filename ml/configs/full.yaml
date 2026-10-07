@@ -1,0 +1,21 @@
+profile: "full"
+inherits: "base.yaml"
+
+sampling:
+  mode: "full_attacks_stratified_benign"
+  sample_fraction: 1.0
+  max_sample_rows: 1000000
+  keep_all_attacks: true
+
+training:
+  n_estimators: 300
+  max_depth: 10
+  early_stopping_rounds: 20
+  cv_folds: 5
+
+tuning:
+  n_trials: 40
+  timeout_seconds: 1200
+
+bootstrap:
+  n_resamples: 1000

@@ -6,4 +6,15 @@ __pycache__/
 data/dlq/*.jsonl
 data/checkpoints/
 data/simulation/
+
+# Layer 2 (ML Detection) ignores - Section 14.1
+ml/data/
+ml/models/**/*.joblib
+ml/models/**/*.bin
+ml/models/**/*.onnx
+*.sqlite
+kaggle.json
+ml/.venv/
+*.egg-info/
+backups/
 *.zip

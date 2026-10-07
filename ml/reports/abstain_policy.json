@@ -1,0 +1,18 @@
+{
+  "operating_threshold": 0.03,
+  "min_family_confidence": 0.6,
+  "ood_anomaly_threshold": 0.85,
+  "validation_decisions": {
+    "total_flows": 1472,
+    "suppress_normal": 910,
+    "alert": 18,
+    "abstain_unknown": 544,
+    "unknown_attack_labels": 0,
+    "coverage_rate": 0.6304
+  },
+  "zero_day_holdout_decisions": {
+    "total_flows": 186,
+    "abstain_unknown_count": 28,
+    "unknown_attack_labels": 0
+  }
+}

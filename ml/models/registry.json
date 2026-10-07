@@ -1,0 +1,29 @@
+{
+  "active_production_version": "ids-xgb-1.0.0",
+  "versions": {
+    "ids-xgb-1.0.0": {
+      "version": "ids-xgb-1.0.0",
+      "status": "production",
+      "registered_at": "2026-10-06T23:24:54.420447+00:00",
+      "git_commit": "0a12a15efbf66c73f9739f46b10c7b54030ee79a",
+      "config_hash": "095ad2feb28e7426c6aedae580002b15f47b58971d1465d00c289671bad7d03d",
+      "pipeline_sha256": "5cddd9f0893dc14a76c715345cc7d8073e868e6e52db81ae03fd4e86609dec9d",
+      "artifacts_sha256": {
+        "calibrator.joblib": "ea84ed81d3f9c82cb2e92de4ec8ec05f8809b9e384a5ec877c7657395b23b257",
+        "config.yaml": "095ad2feb28e7426c6aedae580002b15f47b58971d1465d00c289671bad7d03d",
+        "feature_schema.json": "9d9ec2443155c75705aa87ebfc45170a7dd68be2734ae8db78172987bbb96a2a",
+        "metrics.json": "1c78c77e8f9281fd000b6398e7430ae3ce7037ad75a688d4c68dda6ff293b155",
+        "pipeline.joblib": "5cddd9f0893dc14a76c715345cc7d8073e868e6e52db81ae03fd4e86609dec9d",
+        "reference_profile.json": "3a84a09e5ae51d34df4acfa08d81b8772b2ba676077b8ccd8c1aa84ab9b17560",
+        "taxonomy.json": "5eba674d3763daba12331dbfff31b3cc27f7b620320e70f170091e958fc94ce9",
+        "thresholds.json": "9ba64763b9269e10a4c190c33938dfeddc3b7f684e0c982bd52226b2ca2b28f9"
+      },
+      "dataset_fingerprints": {
+        "nfcsecicids2018v2": "unknown",
+        "unswnb15": "unknown"
+      },
+      "description": "Trained TwoStageDetector model",
+      "metrics_pointer": "models/ids-xgb-1.0.0/metrics.json"
+    }
+  }
+}

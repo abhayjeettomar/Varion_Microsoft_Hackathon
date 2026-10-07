@@ -1,0 +1,30 @@
+# Dataset configurations and remote download registry
+datasets:
+  nfcsecicids2018v2:
+    priority: 1
+    role: "primary_train_test"
+    kaggle_slug: "dhoogla/nfcsecicids2018v2"
+    hf_repo: "Jetlime/NF-CSE-CIC-IDS2018-v2"
+    expected_features: 43
+    description: "NetFlow-v9 style flows derived from CSE-CIC-IDS2018 (NF-CSE-CIC-IDS2018-v2)"
+    expected_attack_share: 0.1195
+
+  unswnb15:
+    priority: 2
+    role: "secondary_benchmark_diff_schema"
+    kaggle_slug: "dhoogla/unswnb15"
+    description: "Original UNSW-NB15 dataset (distinct feature schema)"
+
+  nfcicids2017v2:
+    priority: 3
+    role: "drift_cross_testbed"
+    kaggle_slug: "dhoogla/nfcicids2017v2"
+    description: "NF-CIC-IDS2017-v2 for cross-dataset covariate shift analysis"
+
+  nfunsw_nb15_v2:
+    priority: 4
+    role: "track_b_zero_shot_ood"
+    url: "https://staff.itee.uq.edu.au/marius/NIDS_datasets/"
+    hf_repo: "Jetlime/NF-UNSW-NB15-v2"
+    expected_features: 43
+    description: "Official UQ NetFlow version of UNSW-NB15 with 43 matching NetFlow features"

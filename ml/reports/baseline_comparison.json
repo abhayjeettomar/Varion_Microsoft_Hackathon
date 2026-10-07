@@ -1,0 +1,86 @@
+{
+  "Majority_Classifier": {
+    "threshold": 0.5,
+    "pr_auc": 0.2866847826086957,
+    "roc_auc": 0.5,
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "fpr": 0.0,
+    "fnr": 1.0,
+    "accuracy": 0.7133152173913043,
+    "balanced_accuracy": 0.5,
+    "mcc": 0.0,
+    "brier_score": 0.2866847826086957,
+    "ece": 0.2866847826086957,
+    "confusion_matrix": {
+      "tn": 1050,
+      "fp": 0,
+      "fn": 422,
+      "tp": 0
+    }
+  },
+  "Shallow_Decision_Tree": {
+    "threshold": 0.5,
+    "pr_auc": 0.9951701199378905,
+    "roc_auc": 0.9990194087113519,
+    "f1": 0.9952830188679245,
+    "precision": 0.9906103286384976,
+    "recall": 1.0,
+    "fpr": 0.0038095238095238095,
+    "fnr": 0.0,
+    "accuracy": 0.9972826086956522,
+    "balanced_accuracy": 0.9980952380952381,
+    "mcc": 0.9933964842929478,
+    "brier_score": 0.0025416638060831984,
+    "ece": 0.0017801569777008844,
+    "confusion_matrix": {
+      "tn": 1046,
+      "fp": 4,
+      "fn": 0,
+      "tp": 422
+    }
+  },
+  "Logistic_Regression_Scaled": {
+    "threshold": 0.5,
+    "pr_auc": 0.9996456889897043,
+    "roc_auc": 0.9998600767321146,
+    "f1": 0.9906103286384976,
+    "precision": 0.9813953488372092,
+    "recall": 1.0,
+    "fpr": 0.007619047619047619,
+    "fnr": 0.0,
+    "accuracy": 0.9945652173913043,
+    "balanced_accuracy": 0.9961904761904762,
+    "mcc": 0.9868728646291308,
+    "brier_score": 0.004470509236456681,
+    "ece": 0.008438759495203505,
+    "confusion_matrix": {
+      "tn": 1042,
+      "fp": 8,
+      "fn": 0,
+      "tp": 422
+    }
+  },
+  "Random_Forest": {
+    "threshold": 0.5,
+    "pr_auc": 1.0,
+    "roc_auc": 1.0,
+    "f1": 0.9988165680473373,
+    "precision": 0.9976359338061466,
+    "recall": 1.0,
+    "fpr": 0.0009523809523809524,
+    "fnr": 0.0,
+    "accuracy": 0.9993206521739131,
+    "balanced_accuracy": 0.9995238095238095,
+    "mcc": 0.9983415269061879,
+    "brier_score": 0.0006390706055501798,
+    "ece": 0.0025139380626803295,
+    "confusion_matrix": {
+      "tn": 1049,
+      "fp": 1,
+      "fn": 0,
+      "tp": 422
+    }
+  }
+}

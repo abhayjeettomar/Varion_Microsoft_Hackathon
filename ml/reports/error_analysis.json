@@ -1,0 +1,22 @@
+{
+  "false_positive_count": 1,
+  "false_negative_count": 0,
+  "top_false_positives": [
+    {
+      "index": 1467,
+      "attack_prob": 0.9463101625442505,
+      "true_family": "benign",
+      "key_features": {
+        "IN_BYTES": 375.0,
+        "OUT_BYTES": 677.0,
+        "FLOW_DURATION_MILLISECONDS": 0.0,
+        "L4_DST_PORT": 5357.0
+      }
+    }
+  ],
+  "top_false_negatives": [],
+  "error_patterns": [
+    "False Positives typically manifest on high-volume benign file transfers or internal scans with large byte counts mimicking volumetric DoS.",
+    "False Negatives primarily occur in stealthy low-rate scans (e.g. Slowloris or SQL injections with minimal byte footprints)."
+  ]
+}
