@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOC NIDS Dashboard — Security Operations Center</title>
+  <meta name="description" content="Security Operations Center (SOC) dashboard for the ML-based Network Intrusion Detection System. Real-time alerts, correlation, risk scoring, incident management, and live alert feed.">
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    
+    <!-- HEADER -->
+    <header class="dashboard-header">
+      <div class="brand-wrapper">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1>SOC NIDS Dashboard</h1>
+          <p>Person 3 — SOC, Alert Correlation, Incident Management & Live Feed</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="status-pill" id="connection-status">
+          <div class="status-dot" id="status-dot"></div>
+          <span id="status-text">CONNECTING...</span>
+        </div>
+
+        <span class="timestamp-text" id="last-updated">Updated: --:--:-- UTC</span>
+
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); cursor: pointer;">
+          <input type="checkbox" id="auto-refresh-toggle" checked>
+          Auto-refresh (15s)
+        </label>
+
+        <button class="btn-refresh" id="btn-refresh">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          Refresh Now
+        </button>
+      </div>
+    </header>
+
+    <!-- TOP NAVIGATION TABS (Overview vs Live Alert Feed) -->
+    <nav class="view-tabs">
+      <button class="view-tab active" id="tab-overview" data-target="view-overview">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        Overview Dashboard
+      </button>
+      <button class="view-tab" id="tab-feed" data-target="view-feed">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        Live Alert Feed
+        <span class="tab-badge" id="feed-tab-badge">M9</span>
+      </button>
+      <button class="view-tab" id="tab-investigation" data-target="view-investigation" style="display: none;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span id="tab-investigation-title">Incident Investigation</span>
+        <span class="tab-badge" id="investigation-tab-badge" style="background: rgba(168, 85, 247, 0.25); color: #c084fc;">M10–M11</span>
+      </button>
+      <button class="view-tab" id="tab-health" data-target="view-health">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+        </svg>
+        System Health
+        <span class="tab-badge" id="health-tab-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">M12</span>
+      </button>
+    </nav>
+
+    <!-- ERROR BANNER -->
+    <div class="alert-banner" id="alert-banner">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="error-message">Error connecting to SOC backend.</span>
+      </div>
+      <button id="btn-retry">Retry Connection</button>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 1: OVERVIEW DASHBOARD (M8)                                    -->
+    <!-- ================================================================= -->
+    <div class="view-container active" id="view-overview">
+      <!-- TOP KPI METRIC STRIP -->
+      <section class="kpi-grid">
+        <!-- KPI 1: Alerts Ingested -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Total Alerts Ingested</span>
+            <div class="kpi-icon" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">📡</div>
+          </div>
+          <div class="kpi-value" id="kpi-total-alerts">0</div>
+          <div class="kpi-meta">
+            <span>Real-time ML Detection Feed</span>
+          </div>
+        </div>
+
+        <!-- KPI 2: Critical & High Threats -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Critical & High Threats</span>
+            <div class="kpi-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">🔥</div>
+          </div>
+          <div class="kpi-value" id="kpi-critical-threats">0</div>
+          <div class="kpi-meta">
+            <span>Requires Immediate SOC Triage</span>
+          </div>
+        </div>
+
+        <!-- KPI 3: Active Incidents -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Active Incidents</span>
+            <div class="kpi-icon" style="background: rgba(6, 182, 212, 0.15); color: #06b6d4;">🛡️</div>
+          </div>
+          <div class="kpi-value" id="kpi-active-incidents">0</div>
+          <div class="kpi-meta">
+            <span>Open or Under Investigation</span>
+          </div>
+        </div>
+
+        <!-- KPI 4: Mean Risk Score -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Mean Risk Index</span>
+            <div class="kpi-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;">⚡</div>
+          </div>
+          <div class="kpi-value" id="kpi-average-risk">0.0</div>
+          <div class="kpi-meta">
+            <span>Tier: <span class="badge badge-low" id="kpi-risk-tier">LOW</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS BREAKDOWN GRID -->
+      <section class="analytics-grid">
+        <!-- PANEL 1: Alert Severity Breakdown -->
+        <div class="panel-card">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            </svg>
+            Alert Severity Overview
+          </div>
+          <div class="panel-subtitle">Distribution by Milestone 4 deterministic rules</div>
+
+          <!-- Stacked Bar -->
+          <div class="stacked-bar">
+            <div class="bar-segment bar-critical" id="bar-critical" style="width: 0%;"></div>
+            <div class="bar-segment bar-high" id="bar-high" style="width: 0%;"></div>
+            <div class="bar-segment bar-medium" id="bar-medium" style="width: 0%;"></div>
+            <div class="bar-segment bar-low" id="bar-low" style="width: 0%;"></div>
+          </div>
+
+          <div class="distribution-list">
+            <div class="dist-row">
+              <div class="dist-label">
+                <div class="badge-dot" style="background: var(--sev-critical);"></div>
+                Critical
+              </div>
+              <div class="dist-count" id="count-critical">0</div>
+            </div>
+            <div class="dist-row">
+              <div class="dist-label">
+                <div class="badge-dot" style="background: var(--sev-high);"></div>
+                High
+              </div>
+              <div class="dist-count" id="count-high">0</div>
+            </div>
+            <div class="dist-row">
+              <div class="dist-label">
+                <div class="badge-dot" style="background: var(--sev-medium);"></div>
+                Medium
+              </div>
+              <div class="dist-count" id="count-medium">0</div>
+            </div>
+            <div class="dist-row">
+              <div class="dist-label">
+                <div class="badge-dot" style="background: var(--sev-low);"></div>
+                Low
+              </div>
+              <div class="dist-count" id="count-low">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: Incident Status Lifecycle -->
+        <div class="panel-card">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            Incident Status Overview
+          </div>
+          <div class="panel-subtitle">Lifecycle state across active cases (M7)</div>
+
+          <div class="lifecycle-grid">
+            <div class="lifecycle-box open">
+              <div class="lifecycle-num" id="count-open">0</div>
+              <div class="lifecycle-text">Open</div>
+            </div>
+            <div class="lifecycle-box investigating">
+              <div class="lifecycle-num" id="count-investigating">0</div>
+              <div class="lifecycle-text">Investigating</div>
+            </div>
+            <div class="lifecycle-box resolved">
+              <div class="lifecycle-num" id="count-resolved">0</div>
+              <div class="lifecycle-text">Resolved</div>
+            </div>
+          </div>
+
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-subtle);">
+            Incidents progress through triaging: <strong>OPEN</strong> → <strong>INVESTIGATING</strong> → <strong>RESOLVED</strong>.
+          </div>
+        </div>
+
+        <!-- PANEL 3: Risk Overview (Milestone 5) -->
+        <div class="panel-card">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            Risk Profile Overview
+          </div>
+          <div class="panel-subtitle">Calculated via Milestone 5 Explainable Formula</div>
+
+          <div class="risk-stat-wrapper">
+            <div class="risk-large-number" id="risk-max-score">0.0</div>
+            <div style="font-size: 12px; color: var(--text-muted);">
+              <div>Peak Risk Index</div>
+              <div style="color: var(--text-dim); font-size: 11px;">Scale 0.00 – 100.00</div>
+            </div>
+          </div>
+
+          <div class="distribution-list">
+            <div class="dist-row">
+              <div class="dist-label">
+                <span class="badge badge-critical" style="padding: 1px 6px;">Critical</span>
+                <span style="font-size: 11px; color: var(--text-dim);">&ge; 75.0</span>
+              </div>
+              <div class="dist-count" id="risk-count-critical">0</div>
+            </div>
+            <div class="dist-row">
+              <div class="dist-label">
+                <span class="badge badge-high" style="padding: 1px 6px;">High</span>
+                <span style="font-size: 11px; color: var(--text-dim);">50.0 – 74.9</span>
+              </div>
+              <div class="dist-count" id="risk-count-high">0</div>
+            </div>
+            <div class="dist-row">
+              <div class="dist-label">
+                <span class="badge badge-medium" style="padding: 1px 6px;">Medium</span>
+                <span style="font-size: 11px; color: var(--text-dim);">25.0 – 49.9</span>
+              </div>
+              <div class="dist-count" id="risk-count-medium">0</div>
+            </div>
+            <div class="dist-row">
+              <div class="dist-label">
+                <span class="badge badge-low" style="padding: 1px 6px;">Low</span>
+                <span style="font-size: 11px; color: var(--text-dim);">&lt; 25.0</span>
+              </div>
+              <div class="dist-count" id="risk-count-low">0</div>
+            </div>
+          </div>
+
+          <!-- Hidden elements for width percentages -->
+          <div style="display: none;">
+            <div id="risk-bar-critical"></div>
+            <div id="risk-bar-high"></div>
+            <div id="risk-bar-medium"></div>
+            <div id="risk-bar-low"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INCIDENT SUMMARY SECTION (M7) -->
+      <section class="activity-section">
+        <div class="section-header">
+          <div class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            Recent Security Incidents
+          </div>
+          <span style="font-size: 12px; color: var(--text-muted);">Correlated Cases (M6 & M7)</span>
+        </div>
+
+        <div id="incidents-container">
+          <!-- Rendered by dashboard.js -->
+          <div class="empty-state">
+            <div class="empty-icon">🛡️</div>
+            <div class="empty-title">Loading Incidents...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECENT ACTIVITY: INGESTED ALERTS -->
+      <section class="activity-section">
+        <div class="section-header">
+          <div class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Recent Ingested Alerts
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 12px; color: var(--text-muted);">Normalized Security Events (M2–M5)</span>
+            <button class="btn-secondary" id="btn-goto-feed">View Full Feed →</button>
+          </div>
+        </div>
+
+        <div id="alerts-container">
+          <!-- Rendered by dashboard.js -->
+          <div class="empty-state">
+            <div class="empty-icon">📡</div>
+            <div class="empty-title">Loading Alerts...</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 2: LIVE ALERT FEED (M9)                                       -->
+    <!-- ================================================================= -->
+    <div class="view-container" id="view-feed">
+      <!-- New Alerts Notification Banner -->
+      <div class="new-alerts-banner" id="new-alerts-banner">
+        <span id="new-alerts-text">⚡ New security alerts detected!</span>
+        <button class="btn-secondary" id="btn-load-new-alerts" style="padding: 3px 10px; font-size: 11px;">Update Feed</button>
+      </div>
+
+      <!-- Feed Controls Toolbar -->
+      <div class="feed-toolbar">
+        <div class="toolbar-top-row">
+          <!-- Search Box -->
+          <div class="search-box-wrapper">
+            <svg class="search-box-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="feed-search-input" class="search-input" placeholder="Search by IP, attack type, protocol, description...">
+          </div>
+
+          <div class="toolbar-controls">
+            <button class="btn-secondary" id="btn-feed-polling-toggle">
+              ⏸ Pause Polling
+            </button>
+            <button class="btn-refresh" id="btn-feed-refresh">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              Refresh Feed
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters & Sorting Row -->
+        <div class="filters-row">
+          <!-- Severity Filter -->
+          <div class="filter-group">
+            <span class="filter-label">Severity:</span>
+            <select id="feed-filter-severity" class="filter-select">
+              <option value="">All Severities</option>
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+          </div>
+
+          <!-- Status Filter -->
+          <div class="filter-group">
+            <span class="filter-label">Status:</span>
+            <select id="feed-filter-status" class="filter-select">
+              <option value="">All Statuses</option>
+              <option value="NEW">NEW</option>
+              <option value="ACKNOWLEDGED">ACKNOWLEDGED</option>
+              <option value="INVESTIGATING">INVESTIGATING</option>
+              <option value="RESOLVED">RESOLVED</option>
+            </select>
+          </div>
+
+          <!-- Incident Linkage Filter -->
+          <div class="filter-group">
+            <span class="filter-label">Incident:</span>
+            <select id="feed-filter-incident" class="filter-select">
+              <option value="">All Alerts</option>
+              <option value="true">Linked to Incident</option>
+              <option value="false">Unassigned Only</option>
+            </select>
+          </div>
+
+          <!-- Sort By -->
+          <div class="filter-group">
+            <span class="filter-label">Sort:</span>
+            <select id="feed-sort-by" class="filter-select">
+              <option value="timestamp_desc">Newest First</option>
+              <option value="timestamp_asc">Oldest First</option>
+              <option value="confidence_desc">Highest Confidence</option>
+              <option value="severity_desc">Severity</option>
+            </select>
+          </div>
+
+          <!-- Reset Button -->
+          <button class="btn-secondary" id="btn-feed-reset-filters" style="margin-left: auto;">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Stream Table Container -->
+      <section class="activity-section">
+        <div class="section-header">
+          <div class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Live Alert Feed Stream
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="status-pill" style="padding: 3px 10px; font-size: 11px;" id="feed-live-indicator">
+              <div class="status-dot"></div>
+              <span>LIVE POLLING (10s)</span>
+            </div>
+            <span class="timestamp-text" id="feed-count-summary">0 alerts</span>
+          </div>
+        </div>
+
+        <div id="feed-table-container">
+          <!-- Rendered by dashboard.js -->
+          <div class="empty-state">
+            <div class="empty-icon">📡</div>
+            <div class="empty-title">Loading Alert Feed...</div>
+          </div>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="feed-pagination" id="feed-pagination-bar">
+          <div class="filter-group">
+            <span class="filter-label">Rows per page:</span>
+            <select id="feed-limit-select" class="filter-select">
+              <option value="10">10</option>
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+
+          <div class="page-controls">
+            <button class="page-btn" id="feed-btn-prev" disabled>← Previous</button>
+            <span class="page-info-text" id="feed-page-info">Page 1</span>
+            <button class="page-btn" id="feed-btn-next" disabled>Next →</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 3: INCIDENT INVESTIGATION (M10)                             -->
+    <!-- ================================================================= -->
+    <div class="view-container" id="view-investigation">
+      <!-- Investigation Top Navigation & Action Bar -->
+      <div class="inv-nav-bar">
+        <div class="inv-nav-breadcrumbs">
+          <button class="btn-secondary" id="btn-inv-back-overview">
+            ← Back to Overview
+          </button>
+          <button class="btn-secondary" id="btn-inv-back-feed">
+            ← Back to Live Alert Feed
+          </button>
+        </div>
+        <div class="inv-nav-actions">
+          <button class="btn-refresh" id="btn-inv-refresh">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            Refresh Incident
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Investigation Content Container (populated dynamically) -->
+      <div id="investigation-content">
+        <div class="empty-state">
+          <div class="empty-icon">⏳</div>
+          <div class="empty-title">Loading incident...</div>
+          <div class="empty-desc">Fetching incident details, threat context, and associated alerts.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 4: SYSTEM HEALTH & INTEGRATION READINESS (M12)               -->
+    <!-- ================================================================= -->
+    <div class="view-container" id="view-health">
+      <div class="health-header-bar">
+        <div class="health-header-title">
+          <h2>System Health & Integration Readiness</h2>
+          <p>Real-time operational status of Person 3 SOC subsystems & Layer 2 boundary</p>
+        </div>
+        <div class="health-header-actions">
+          <button class="btn-refresh" id="btn-health-refresh">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            Refresh Health
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Health Content Container (populated dynamically) -->
+      <div id="health-content">
+        <div class="empty-state">
+          <div class="empty-icon">⏳</div>
+          <div class="empty-title">Evaluating System Health...</div>
+          <div class="empty-desc">Performing non-destructive database connectivity test and subsystem diagnostics.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
