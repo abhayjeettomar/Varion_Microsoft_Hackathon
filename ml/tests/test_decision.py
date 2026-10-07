@@ -44,8 +44,9 @@ def test_decision_policy_unknown_attack():
 
 def test_decision_policy_abstain_ood():
     policy = DecisionPolicy(operating_threshold=0.03, min_family_confidence=0.6, ood_anomaly_threshold=0.85)
-    # High anomaly score (0.92 >= 0.85)
-    res = policy.evaluate_flow(attack_prob=0.80, family_probs=np.array([0.9, 0.1]), anomaly_score=0.92, data_quality_ok=True)
+    # Low attack probability, but high anomaly score (0.92 >= 0.85) -> Abstain Unknown
+    res = policy.evaluate_flow(attack_prob=0.01, family_probs=np.array([0.9, 0.1]), anomaly_score=0.92, data_quality_ok=True)
     assert res["prediction"] == "unknown"
     assert res["decision"] == "abstain_unknown"
     assert res["attack_type"] == "unknown"
+

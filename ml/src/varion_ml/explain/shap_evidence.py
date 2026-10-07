@@ -63,7 +63,15 @@ class EvidenceExplainer:
             feat_name = feature_names[idx] if idx < len(feature_names) else f"feature_{idx}"
             # Extract base column name if name has prefix from ColumnTransformer
             base_col = feat_name.split("__")[-1]
-            raw_val = raw_dict.get(base_col, round(float(row_2d[0, idx]), 2))
+
+            # If base_col has category suffix (e.g., L4_SRC_PORT_0 or PROTOCOL_6.0), resolve root feature
+            raw_key = base_col
+            for cand in raw_dict:
+                if base_col.startswith(f"{cand}_") or base_col == cand:
+                    raw_key = cand
+                    break
+
+            raw_val = raw_dict.get(raw_key, round(float(row_2d[0, idx]), 2))
 
             top_features.append({
                 "feature": base_col,
@@ -72,9 +80,10 @@ class EvidenceExplainer:
             })
 
             # Template render
-            if base_col in self.templates:
-                tpl = self.templates[base_col]
-                rendered = tpl.replace("{value}", str(raw_val)).replace("{feature}", base_col)
+            tpl_key = raw_key if raw_key in self.templates else base_col
+            if tpl_key in self.templates:
+                tpl = self.templates[tpl_key]
+                rendered = tpl.replace("{value}", str(raw_val)).replace("{feature}", tpl_key)
             else:
                 rendered = self.default_template.replace("{value}", str(raw_val)).replace("{feature}", base_col)
             evidence_strings.append(rendered)

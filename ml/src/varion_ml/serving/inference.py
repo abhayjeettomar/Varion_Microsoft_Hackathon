@@ -155,6 +155,20 @@ class InferenceEngine:
             with open(metrics_path, "r", encoding="utf-8") as mf:
                 self.model_metadata["metrics"] = json.load(mf)
 
+        # Extract transformed feature names from ColumnTransformer for accurate SHAP explainability
+        try:
+            prep = self.pipeline.preprocessor
+            ports_ohe = prep.named_transformers_["ports"].named_steps["ohe"]
+            port_names = list(ports_ohe.get_feature_names_out(["L4_SRC_PORT", "L4_DST_PORT"]))
+            cat_ohe = prep.named_transformers_["cat"].named_steps["ohe"]
+            cat_names = list(cat_ohe.get_feature_names_out(["PROTOCOL", "L7_PROTO"]))
+            log_names = list(prep.transformers_[2][2])
+            std_names = list(prep.transformers_[3][2])
+            self.transformed_feature_names = port_names + cat_names + log_names + std_names
+        except Exception as e:
+            logger.warning(f"Could not extract transformed feature names from preprocessor: {e}")
+            self.transformed_feature_names = self.feature_cols
+
         # Warm-up call
         self._warmup()
         self.is_ready = True
@@ -268,7 +282,7 @@ class InferenceEngine:
         evidence, top_feat_dicts = self.explainer.explain_instance(
             booster=stage1_booster,
             transformed_row=transformed_row,
-            feature_names=self.feature_cols,
+            feature_names=getattr(self, "transformed_feature_names", self.feature_cols),
             raw_feature_values=clean_row,
             top_k=3,
         )
@@ -286,16 +300,31 @@ class InferenceEngine:
         # Record metrics
         tracker.record_prediction(decision, dq_ok, latency_ms)
 
-        # Format family probabilities dict
-        fam_prob_dict = {
-            fam: round(float(prob), 4)
-            for fam, prob in zip(family_labels, family_probs)
-        }
+        # Format family probabilities and evidence based on classification outcome
+        if prediction == "normal":
+            fam_prob_dict = {"benign": 1.0}
+            evidence = ["Flow traffic conforms to verified baseline corporate network distributions."]
+            top_features_models = []
+        elif prediction == "unknown":
+            fam_prob_dict = {"unknown": 1.0}
+            if not dq_ok:
+                evidence = [f"Data quality checks failed: {'; '.join(dq_issues[:2])}"]
+            else:
+                evidence = [f"Out-of-distribution novelty detected (anomaly score: {round(anomaly_score, 4)})"]
+            top_features_models = [
+                TopFeature(feature=item["feature"], shap=item["shap"], value=item["value"])
+                for item in top_feat_dicts
+            ]
+        else:
+            fam_prob_dict = {
+                fam: round(float(prob), 4)
+                for fam, prob in zip(family_labels, family_probs)
+            }
+            top_features_models = [
+                TopFeature(feature=item["feature"], shap=item["shap"], value=item["value"])
+                for item in top_feat_dicts
+            ]
 
-        top_features_models = [
-            TopFeature(feature=item["feature"], shap=item["shap"], value=item["value"])
-            for item in top_feat_dicts
-        ]
 
         result = DetectionResult(
             event_id=f"evt-{uuid.uuid4().hex[:12]}",
@@ -397,15 +426,30 @@ class InferenceEngine:
                 item_lat = (time.perf_counter() - t_item_0) * 1000.0
                 tracker.record_prediction(dec, dq_ok, item_lat)
 
-                fam_prob_dict = {
-                    fam: round(float(prob), 4)
-                    for fam, prob in zip(family_labels, f_probs)
-                }
+                if pred == "normal":
+                    fam_prob_dict = {"benign": 1.0}
+                    evidence = ["Flow traffic conforms to verified baseline corporate network distributions."]
+                    top_feat_models = []
+                elif pred == "unknown":
+                    fam_prob_dict = {"unknown": 1.0}
+                    if not dq_ok:
+                        evidence = [f"Data quality checks failed: {'; '.join(dq_issues[:2])}"]
+                    else:
+                        evidence = [f"Out-of-distribution novelty detected (anomaly score: {round(anom, 4)})"]
+                    top_feat_models = [
+                        TopFeature(feature=item["feature"], shap=item["shap"], value=item["value"])
+                        for item in top_feat_dicts
+                    ]
+                else:
+                    fam_prob_dict = {
+                        fam: round(float(prob), 4)
+                        for fam, prob in zip(family_labels, f_probs)
+                    }
+                    top_feat_models = [
+                        TopFeature(feature=item["feature"], shap=item["shap"], value=item["value"])
+                        for item in top_feat_dicts
+                    ]
 
-                top_feat_models = [
-                    TopFeature(feature=item["feature"], shap=item["shap"], value=item["value"])
-                    for item in top_feat_dicts
-                ]
 
                 results.append(
                     DetectionResult(

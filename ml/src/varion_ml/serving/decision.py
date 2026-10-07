@@ -37,8 +37,8 @@ class DecisionPolicy:
         """
         Evaluate a single flow event and determine classification, attack_type, and decision.
         """
-        # Rule 4: Severely OOD or invalid data -> Abstain Unknown
-        if not data_quality_ok or anomaly_score >= self.ood_anomaly_threshold:
+        # Rule 1: Fails data quality badly -> Abstain Unknown
+        if not data_quality_ok:
             return {
                 "prediction": "unknown",
                 "decision": "abstain_unknown",
@@ -46,39 +46,52 @@ class DecisionPolicy:
                 "confidence": round(float(1.0 - anomaly_score), 4),
             }
 
-        # Rule 1: Normal traffic below threshold
-        if attack_prob < self.operating_threshold:
+
+
+        # Rule 2: Attack detected (attack_prob >= operating_threshold)
+        if attack_prob >= self.operating_threshold:
+            if len(family_probs) > 0 and len(self.family_labels) > 0:
+                best_idx = int(np.argmax(family_probs))
+                best_family = self.family_labels[best_idx]
+                family_conf = float(family_probs[best_idx])
+            else:
+                best_family = "generic"
+                family_conf = 0.5
+
+            if family_conf >= self.min_family_confidence:
+                return {
+                    "prediction": "attack",
+                    "decision": "alert",
+                    "attack_type": best_family,
+                    "confidence": round(float(family_conf), 4),
+                }
+            else:
+                # Low confidence in specific family -> alert as unknown_attack
+                return {
+                    "prediction": "attack",
+                    "decision": "alert",
+                    "attack_type": "unknown_attack",
+                    "confidence": round(float(attack_prob), 4),
+                }
+
+        # Rule 3: Below operating threshold
+        # If low attack prob but highly anomalous -> Out of Distribution (Abstain Unknown)
+        if anomaly_score >= self.ood_anomaly_threshold:
             return {
-                "prediction": "normal",
-                "decision": "suppress",
-                "attack_type": "benign",
-                "confidence": round(float(1.0 - attack_prob), 4),
+                "prediction": "unknown",
+                "decision": "abstain_unknown",
+                "attack_type": "unknown",
+                "confidence": round(float(1.0 - anomaly_score), 4),
             }
 
-        # Rule 2 & 3: Attack detected
-        if len(family_probs) > 0 and len(self.family_labels) > 0:
-            best_idx = int(np.argmax(family_probs))
-            best_family = self.family_labels[best_idx]
-            family_conf = float(family_probs[best_idx])
-        else:
-            best_family = "generic"
-            family_conf = 0.5
+        # Normal traffic below threshold and within baseline distribution
+        return {
+            "prediction": "normal",
+            "decision": "suppress",
+            "attack_type": "benign",
+            "confidence": round(float(1.0 - attack_prob), 4),
+        }
 
-        if family_conf >= self.min_family_confidence:
-            return {
-                "prediction": "attack",
-                "decision": "alert",
-                "attack_type": best_family,
-                "confidence": round(float(family_conf), 4),
-            }
-        else:
-            # Low confidence in specific family -> alert as unknown_attack
-            return {
-                "prediction": "attack",
-                "decision": "alert",
-                "attack_type": "unknown_attack",
-                "confidence": round(float(attack_prob), 4),
-            }
 
 
 def run_abstain_evaluation(profile: str = "smoke") -> dict[str, Any]:
