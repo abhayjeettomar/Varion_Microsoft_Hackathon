@@ -18,3 +18,5 @@ ml/.venv/
 *.egg-info/
 backups/
 *.zip
+node_modules/
+

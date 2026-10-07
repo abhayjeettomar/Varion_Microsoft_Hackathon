@@ -22,6 +22,7 @@ from scripts.generate_sample_pcap import (
     write_sample_pcap,
 )
 from src.integration.adapter import Layer1ToLayer2Adapter
+from src.integration.layer2_to_layer3 import Layer2ToLayer3Adapter
 from src.layer1_telemetry.contracts.canonical_flow import StandardizedNetworkEventV1
 from src.layer1_telemetry.normalizers.multi_log_associator import MultiLogEventAssociator
 from src.layer1_telemetry.parsers.dns_parser import ZeekDnsParser
@@ -161,6 +162,8 @@ class EndToEndPipeline:
         self,
         events: List[StandardizedNetworkEventV1],
         output_jsonl: Optional[str] = None,
+        forward_to_soc: bool = False,
+        soc_api_url: str = "http://127.0.0.1:8000",
     ) -> List[Dict[str, Any]]:
         """
         Runs ML detection on a list of Layer 1 canonical events.
@@ -186,12 +189,17 @@ class EndToEndPipeline:
             if out_file:
                 out_file.close()
 
+        if forward_to_soc and results:
+            self.forward_results_to_soc(results, soc_api_url=soc_api_url)
+
         return results
 
     def classify_jsonl_file(
         self,
         input_jsonl: str,
         output_jsonl: Optional[str] = "data/detected/detected_events.jsonl",
+        forward_to_soc: bool = False,
+        soc_api_url: str = "http://127.0.0.1:8000",
     ) -> List[Dict[str, Any]]:
         """
         Classifies an existing JSONL file produced by Layer 1.
@@ -223,4 +231,76 @@ class EndToEndPipeline:
             if out_file:
                 out_file.close()
 
+        if forward_to_soc and results:
+            self.forward_results_to_soc(results, soc_api_url=soc_api_url)
+
         return results
+
+    def forward_results_to_soc(
+        self,
+        results: List[Dict[str, Any]],
+        soc_api_url: str = "http://127.0.0.1:8000",
+    ) -> Dict[str, Any]:
+        """
+        Transmits detected threats and correlated security events to Layer 3 SOC platform.
+        Dual mode:
+        1. Attempts HTTP POST to {soc_api_url}/api/v1/alerts/ingest
+        2. Falls back seamlessly to direct database ingestion into soc_nids.db if offline
+        """
+        forwarded_count = 0
+        ingested_alerts = []
+        errors = []
+        use_direct_db = False
+
+        import urllib.request
+
+        for item in results:
+            if not Layer2ToLayer3Adapter.should_forward_to_soc(item):
+                continue
+
+            alert_payload = Layer2ToLayer3Adapter.to_alert_create(item)
+            payload_dict = alert_payload.model_dump(mode="json")
+            forwarded_count += 1
+
+            if not use_direct_db:
+                try:
+                    url = f"{soc_api_url.rstrip('/')}/api/v1/alerts/ingest"
+                    data_bytes = json.dumps(payload_dict).encode("utf-8")
+                    req = urllib.request.Request(
+                        url,
+                        data=data_bytes,
+                        headers={"Content-Type": "application/json", "Accept": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=2.0) as resp:
+                        res_data = json.loads(resp.read().decode("utf-8"))
+                        ingested_alerts.append(res_data)
+                except Exception:
+                    # Switch to direct DB fallback
+                    use_direct_db = True
+
+            if use_direct_db:
+                try:
+                    # Direct in-process fallback into soc_nids.db
+                    from database.db import get_session_factory, init_db
+                    from ingestion.alert_receiver import ingest_alert
+                    init_db()
+                    SessionLocal = get_session_factory()
+                    db = SessionLocal()
+                    try:
+                        res = ingest_alert(alert_payload, db=db)
+                        ingested_alerts.append(res.model_dump(mode="json"))
+                    finally:
+                        db.close()
+                except Exception as db_ex:
+                    errors.append(str(db_ex))
+
+        return {
+            "total_candidates": len(results),
+            "total_forwarded": forwarded_count,
+            "total_ingested": len(ingested_alerts),
+            "ingested_alerts": ingested_alerts,
+            "errors": errors,
+            "mode": "http" if not use_direct_db else "direct_db_fallback",
+        }
+

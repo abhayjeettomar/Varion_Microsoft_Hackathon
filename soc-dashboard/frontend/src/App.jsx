@@ -178,8 +178,9 @@ function Overview({ go, summary, systemHealth, apiOnline }) {
           <div><small style={{ color: 'var(--m)' }}>API Service</small><b style={{ display: 'block' }}>{systemHealth?.api?.status || (apiOnline ? 'ONLINE' : 'CONNECTING')}</b><i style={{ color: 'var(--m)', fontSize: 11 }}>FastAPI (Port 8000)</i></div>
           <div><small style={{ color: 'var(--m)' }}>Database</small><b style={{ display: 'block', color: 'var(--g)' }}>{systemHealth?.database?.status || (apiOnline ? 'CONNECTED' : 'STANDBY')}</b><i style={{ color: 'var(--m)', fontSize: 11 }}>SQLAlchemy (SELECT 1 probe)</i></div>
           <div><small style={{ color: 'var(--m)' }}>Alert Ingestion Pipeline</small><b style={{ display: 'block' }}>{systemHealth?.alert_pipeline?.status || 'OPERATIONAL'}</b><i style={{ color: 'var(--m)', fontSize: 11 }}>POST /api/v1/alerts/ingest</i></div>
-          <div><small style={{ color: 'var(--m)' }}>Layer 2 ML Integration</small><b style={{ display: 'block', color: 'var(--y)' }}>{systemHealth?.layer2_integration?.status || 'PENDING_INTEGRATION'}</b><i style={{ color: 'var(--m)', fontSize: 11 }}>Pending Person 2 contract</i></div>
+          <div><small style={{ color: 'var(--m)' }}>Layer 2 ML Integration</small><b style={{ display: 'block', color: systemHealth?.layer2_integration?.available ? 'var(--g)' : 'var(--y)' }}>{systemHealth?.layer2_integration?.available ? 'CONNECTED (Port 8001)' : (systemHealth?.layer2_integration?.status || 'PENDING_INTEGRATION')}</b><i style={{ color: 'var(--m)', fontSize: 11 }}>{systemHealth?.layer2_integration?.available ? 'Online (XGBoost + SHAP)' : 'Pending Person 2 contract'}</i></div>
         </div>
+
       </div>
 
       <div className="card">

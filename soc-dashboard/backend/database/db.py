@@ -53,7 +53,10 @@ def get_engine():
     global _engine
     if _engine is None:
         url = DATABASE_URL
+        default_db_file = os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(__file__)), "soc_nids.db"))
         if url.startswith("sqlite"):
+            if "./soc_nids.db" in url:
+                url = f"sqlite:///{default_db_file}"
             _engine = create_engine(
                 url,
                 connect_args={"check_same_thread": False},
@@ -70,9 +73,9 @@ def get_engine():
                     pass
                 _engine = test_engine
             except Exception as err:
-                print(f"[DB] PostgreSQL unavailable ({err}). Using local SQLite: sqlite:///./soc_nids.db")
+                print(f"[DB] PostgreSQL unavailable ({err}). Using local SQLite: sqlite:///{default_db_file}")
                 _engine = create_engine(
-                    "sqlite:///./soc_nids.db",
+                    f"sqlite:///{default_db_file}",
                     connect_args={"check_same_thread": False},
                     echo=False,
                 )

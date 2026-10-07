@@ -33,11 +33,29 @@ def main():
         default="data/detected/detected_events.jsonl",
         help="Path to output detected security events JSONL",
     )
+    parser.add_argument(
+        "--forward-to-soc",
+        action="store_true",
+        default=True,
+        help="Forward detected security alerts to Layer 3 SOC Dashboard (default: True)",
+    )
+    parser.add_argument(
+        "--no-forward-to-soc",
+        dest="forward_to_soc",
+        action="store_false",
+        help="Disable automatic alert forwarding to Layer 3 SOC Dashboard",
+    )
+    parser.add_argument(
+        "--soc-url",
+        default="http://127.0.0.1:8000",
+        help="Base URL of Layer 3 SOC Backend (default: http://127.0.0.1:8000)",
+    )
     args = parser.parse_args()
 
     print("=" * 78)
-    print("      VARION CYBER DEFENSE PLATFORM — END-TO-END PIPELINE (LAYER 1 + 2)")
+    print("      VARION CYBER DEFENSE PLATFORM — END-TO-END PIPELINE (LAYER 1 + 2 + 3)")
     print("=" * 78)
+
 
     t0 = time.perf_counter()
     pipeline = EndToEndPipeline()
@@ -91,9 +109,24 @@ def main():
         if det.get("evidence"):
             print(f"    SHAP Evidence: {det['evidence'][0]}")
 
+    # Optional Layer 3 SOC Forwarding
+    if args.forward_to_soc:
+        print("\n" + "-" * 78)
+        print("                LAYER 3 SOC PLATFORM ALERT INGESTION")
+        print("-" * 78)
+        soc_report = pipeline.forward_results_to_soc(results, soc_api_url=args.soc_url)
+        print(f"  * Mode                       : {soc_report['mode'].upper()}")
+        print(f"  * Threats Forwarded to SOC   : {soc_report['total_forwarded']}")
+        print(f"  * Alerts Persisted to DB     : {soc_report['total_ingested']}")
+        if soc_report['errors']:
+            print(f"  * Ingestion Warnings         : {len(soc_report['errors'])}")
+        print(f"  * SOC Live Dashboard Console : {args.soc_url.rstrip('/')}/dashboard/")
+        print(f"  * SOC REST API Documentation : {args.soc_url.rstrip('/')}/docs")
+
     print("\n" + "=" * 78)
     print("                 END-TO-END PIPELINE VERIFICATION SUCCESS")
     print("=" * 78)
+
 
 
 if __name__ == "__main__":

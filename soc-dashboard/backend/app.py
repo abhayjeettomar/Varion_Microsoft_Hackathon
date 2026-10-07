@@ -30,6 +30,7 @@ from ingestion.alert_receiver import router as alert_router
 from incidents.incident_router import router as incident_router
 from dashboard.dashboard_router import router as dashboard_router
 from system.system_router import router as system_router
+from system.layer2_router import router as layer2_router
 from services.system_health_service import check_database_connectivity
 
 
@@ -87,6 +88,8 @@ app.include_router(alert_router)
 app.include_router(incident_router)
 app.include_router(dashboard_router)
 app.include_router(system_router)
+app.include_router(layer2_router)
+
 
 # Mount frontend static files if directory exists (prefer built React bundle in dist/)
 frontend_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "dist"))
