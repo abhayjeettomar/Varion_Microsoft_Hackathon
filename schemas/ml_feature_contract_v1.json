@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Varion Layer 2 ML Feature Contract",
+  "version": "1.0.0",
+  "description": "Formal contract defining feature availability, data types, value ranges, and leakage status across live telemetry and benchmark datasets.",
+  "availability_modes": [
+    "LIVE_AVAILABLE",
+    "DATASET_ONLY"
+  ],
+  "features": [
+    {
+      "feature_name": "duration",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "conn.log / dataset duration",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "src_bytes",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "conn.log / TotLen Fwd Pkts",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "dst_bytes",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "conn.log / TotLen Bwd Pkts",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "total_bytes",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "derived (src_bytes + dst_bytes)",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "src_pkts",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "conn.log / Tot Fwd Pkts",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "dst_pkts",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "conn.log / Tot Bwd Pkts",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "bytes_asymmetry_ratio",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "derived asymmetry",
+      "allowed_range": "[-1.0, 1.0]",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "pkts_asymmetry_ratio",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "derived asymmetry",
+      "allowed_range": "[-1.0, 1.0]",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "bytes_per_sec",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "rate calculation",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "pkts_per_sec",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "rate calculation",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "land",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "conn.log / IP comparison",
+      "allowed_range": "{0.0, 1.0}",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "missed_bytes",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "conn.log",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "count_2s",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "2-second sliding window",
+      "allowed_range": "[1.0, inf)",
+      "missing_value_strategy": "default_1.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "srv_count_2s",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "2-second sliding window",
+      "allowed_range": "[1.0, inf)",
+      "missing_value_strategy": "default_1.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "serror_rate_2s",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "2-second sliding window",
+      "allowed_range": "[0.0, 1.0]",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "rerror_rate_2s",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "2-second sliding window",
+      "allowed_range": "[0.0, 1.0]",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "same_srv_rate_2s",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "2-second sliding window",
+      "allowed_range": "[0.0, 1.0]",
+      "missing_value_strategy": "default_1.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "diff_srv_rate_2s",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "2-second sliding window",
+      "allowed_range": "[0.0, 1.0]",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "protocol_type",
+      "datatype": "string",
+      "kind": "categorical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "transport protocol (tcp, udp, icmp)",
+      "allowed_range": "{tcp, udp, icmp}",
+      "missing_value_strategy": "default_tcp",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "service",
+      "datatype": "string",
+      "kind": "categorical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "service identifier or port designation",
+      "allowed_range": "valid service name string",
+      "missing_value_strategy": "default_other",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "conn_state",
+      "datatype": "string",
+      "kind": "categorical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "Zeek connection state / TCP flags",
+      "allowed_range": "{SF, S0, REJ, OTH, ...}",
+      "missing_value_strategy": "default_OTH",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "dst_port_class",
+      "datatype": "string",
+      "kind": "categorical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "IANA port classification",
+      "allowed_range": "{WELL_KNOWN_0_1023, REGISTERED_1024_49151, EPHEMERAL_49152_65535}",
+      "missing_value_strategy": "default_WELL_KNOWN",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "dns_query_len",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "zeek dns.log",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "dns_query_entropy",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "zeek dns.log",
+      "allowed_range": "[0.0, 8.0]",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "http_uri_len",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "zeek http.log",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "ssl_established",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "zeek ssl.log",
+      "allowed_range": "{0.0, 1.0}",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "suricata_alert_present",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "LIVE_AVAILABLE",
+      "source": "suricata eve.json",
+      "allowed_range": "{0.0, 1.0}",
+      "missing_value_strategy": "default_0.0",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "flow_iat_mean",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "DATASET_ONLY",
+      "source": "CIC-IDS2017 / NetFlow batch stats",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "unavailable_in_live",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "fwd_iat_std",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "DATASET_ONLY",
+      "source": "CIC-IDS2017 / NetFlow batch stats",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "unavailable_in_live",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    },
+    {
+      "feature_name": "subflow_fwd_bytes",
+      "datatype": "float",
+      "kind": "numerical",
+      "availability": "DATASET_ONLY",
+      "source": "CIC-IDS2017 / NetFlow batch stats",
+      "allowed_range": "[0.0, inf)",
+      "missing_value_strategy": "unavailable_in_live",
+      "leakage_status": "CLEAN_BEHAVIORAL"
+    }
+  ]
+}

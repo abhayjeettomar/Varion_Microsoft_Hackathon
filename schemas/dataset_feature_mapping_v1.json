@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Varion Dataset Feature Mapping Registry",
+  "version": "1.0.0",
+  "description": "Formal mapping between benchmark intrusion detection datasets and Layer 1 standardized behavioral features.",
+  "classifications": [
+    "DIRECT_MATCH",
+    "DERIVABLE",
+    "APPROXIMATE",
+    "UNAVAILABLE",
+    "IDENTITY_FIELD",
+    "LABEL_FIELD"
+  ],
+  "mappings": [
+    {
+      "dataset_field": "Destination Port",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "dst_port_class",
+      "classification": "DERIVABLE",
+      "ml_allowed": true,
+      "description": "Destination port discretized into standard IANA port classes",
+      "formula": "classify_port(Destination Port)"
+    },
+    {
+      "dataset_field": "Flow Duration",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "duration",
+      "classification": "DERIVABLE",
+      "ml_allowed": true,
+      "description": "Total duration converted from microseconds to seconds",
+      "formula": "Flow Duration / 1,000,000.0"
+    },
+    {
+      "dataset_field": "Total Length of Fwd Packets",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "src_bytes",
+      "classification": "DIRECT_MATCH",
+      "ml_allowed": true,
+      "description": "Total bytes sent in forward originator direction",
+      "formula": "Total Length of Fwd Packets"
+    },
+    {
+      "dataset_field": "Total Length of Bwd Packets",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "dst_bytes",
+      "classification": "DIRECT_MATCH",
+      "ml_allowed": true,
+      "description": "Total bytes sent in backward responder direction",
+      "formula": "Total Length of Bwd Packets"
+    },
+    {
+      "dataset_field": "Total Fwd Packets",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "src_pkts",
+      "classification": "DIRECT_MATCH",
+      "ml_allowed": true,
+      "description": "Total packets transmitted by originator",
+      "formula": "Total Fwd Packets"
+    },
+    {
+      "dataset_field": "Total Backward Packets",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "dst_pkts",
+      "classification": "DIRECT_MATCH",
+      "ml_allowed": true,
+      "description": "Total packets transmitted by responder",
+      "formula": "Total Backward Packets"
+    },
+    {
+      "dataset_field": "Derived Asymmetry Bytes",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "bytes_asymmetry_ratio",
+      "classification": "DERIVABLE",
+      "ml_allowed": true,
+      "description": "Normalized ratio of originator vs responder byte volume in [-1.0, 1.0]",
+      "formula": "(src_bytes - dst_bytes) / (src_bytes + dst_bytes)"
+    },
+    {
+      "dataset_field": "Derived Asymmetry Packets",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "pkts_asymmetry_ratio",
+      "classification": "DERIVABLE",
+      "ml_allowed": true,
+      "description": "Normalized ratio of originator vs responder packet counts in [-1.0, 1.0]",
+      "formula": "(src_pkts - dst_pkts) / (src_pkts + dst_pkts)"
+    },
+    {
+      "dataset_field": "Flow Bytes/s",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "bytes_per_sec",
+      "classification": "DIRECT_MATCH",
+      "ml_allowed": true,
+      "description": "Rate of total bytes transmitted per second",
+      "formula": "Flow Bytes/s"
+    },
+    {
+      "dataset_field": "Flow Packets/s",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "pkts_per_sec",
+      "classification": "DIRECT_MATCH",
+      "ml_allowed": true,
+      "description": "Rate of total packets transmitted per second",
+      "formula": "Flow Packets/s"
+    },
+    {
+      "dataset_field": "Protocol",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "protocol_type",
+      "classification": "DERIVABLE",
+      "ml_allowed": true,
+      "description": "IANA protocol number mapped to string representation (tcp, udp, icmp)",
+      "formula": "proto_map(Protocol)"
+    },
+    {
+      "dataset_field": "TCP Flag Counts (SYN, ACK, FIN, RST)",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "conn_state",
+      "classification": "DERIVABLE",
+      "ml_allowed": true,
+      "description": "Connection state synthesized from TCP handshake flags",
+      "formula": "synthesize_conn_state(SYN, ACK, FIN, RST)"
+    },
+    {
+      "dataset_field": "DNS Log Queries & Answers",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "dns_query_len, dns_query_entropy, etc.",
+      "classification": "UNAVAILABLE",
+      "ml_allowed": false,
+      "description": "Application-layer DNS payload telemetry is unavailable in NetFlow/CIC-IDS2017 CSVs",
+      "formula": "default_0.0"
+    },
+    {
+      "dataset_field": "HTTP Log URI & Headers",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "http_uri_len, http_uri_entropy, etc.",
+      "classification": "UNAVAILABLE",
+      "ml_allowed": false,
+      "description": "Application-layer HTTP transaction telemetry is unavailable in NetFlow/CIC-IDS2017 CSVs",
+      "formula": "default_0.0"
+    },
+    {
+      "dataset_field": "SSL/TLS Log Handshake & SNI",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "ssl_established, ssl_sni_len, etc.",
+      "classification": "UNAVAILABLE",
+      "ml_allowed": false,
+      "description": "Application-layer TLS session telemetry is unavailable in NetFlow/CIC-IDS2017 CSVs",
+      "formula": "default_0.0"
+    },
+    {
+      "dataset_field": "Suricata Signature Telemetry",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "suricata_alert_present, suricata_alert_count, etc.",
+      "classification": "UNAVAILABLE",
+      "ml_allowed": false,
+      "description": "Suricata IDS signature alerts are absent from pure flow CSV datasets",
+      "formula": "default_0.0"
+    },
+    {
+      "dataset_field": "Source IP",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "correlation_context.src_ip",
+      "classification": "IDENTITY_FIELD",
+      "ml_allowed": false,
+      "description": "Network host IP address; withheld to prevent host memorization and identity leakage",
+      "formula": "EXCLUDED_FROM_ML_FEATURES"
+    },
+    {
+      "dataset_field": "Destination IP",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "correlation_context.dst_ip",
+      "classification": "IDENTITY_FIELD",
+      "ml_allowed": false,
+      "description": "Target host IP address; withheld to prevent subnet bias and identity leakage",
+      "formula": "EXCLUDED_FROM_ML_FEATURES"
+    },
+    {
+      "dataset_field": "Flow ID",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "correlation_context.zeek_uid",
+      "classification": "IDENTITY_FIELD",
+      "ml_allowed": false,
+      "description": "Arbitrary flow session identifier; withheld from ML inputs",
+      "formula": "EXCLUDED_FROM_ML_FEATURES"
+    },
+    {
+      "dataset_field": "Timestamp",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "envelope.event_timestamp",
+      "classification": "IDENTITY_FIELD",
+      "ml_allowed": false,
+      "description": "Raw capture datetime; withheld to prevent temporal shortcut learning",
+      "formula": "EXCLUDED_FROM_ML_FEATURES"
+    },
+    {
+      "dataset_field": "Source Port",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "correlation_context.src_port",
+      "classification": "IDENTITY_FIELD",
+      "ml_allowed": false,
+      "description": "Ephemeral client port number; withheld from direct ML numerical/categorical inputs",
+      "formula": "EXCLUDED_FROM_ML_FEATURES"
+    },
+    {
+      "dataset_field": "Label",
+      "dataset_source": "CIC-IDS2017",
+      "layer1_feature": "correlation_context.ground_truth",
+      "classification": "LABEL_FIELD",
+      "ml_allowed": false,
+      "description": "Supervised ground truth target label; mapped to standardized ground truth",
+      "formula": "EXCLUDED_FROM_ML_FEATURES"
+    }
+  ]
+}

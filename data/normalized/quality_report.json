@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-10-06T22:43:21.432583+00:00",
+  "pipeline_summary": {
+    "total_raw_records_ingested": 19,
+    "total_validly_parsed": 17,
+    "total_dlq_rejected": 2,
+    "overall_parse_success_rate_pct": 89.47,
+    "standardized_events_emitted": 8
+  },
+  "parsed_by_telemetry_type": {
+    "conn": 7,
+    "dns": 2,
+    "http": 1,
+    "ssl": 1,
+    "suricata": 6
+  },
+  "dlq_rejections_by_type": {
+    "suricata": 2
+  },
+  "dlq_top_reasons": {
+    "suricata:malformed_or_missing_keys": 2
+  },
+  "data_quality_anomalies": {
+    "nan_values_detected": 0,
+    "infinite_values_detected": 0,
+    "rate_out_of_bounds_count": 0,
+    "is_clean": true
+  },
+  "breakdown_by_transport_protocol": {
+    "udp": 1,
+    "tcp": 7
+  },
+  "breakdown_by_telemetry_source": {
+    "conn": 7,
+    "dns": 1,
+    "http": 1,
+    "ssl": 1,
+    "alert": 4
+  },
+  "suricata_telemetry": {
+    "raw_records": 8,
+    "parsed_records": 6,
+    "dlq_rejected": 2,
+    "alerts": 5,
+    "flows": 1,
+    "invalid_severity_count": 0
+  },
+  "cross_sensor_correlation": {
+    "community_id_matches": 5,
+    "unmatched_records": 1,
+    "association_rate_pct": 83.33,
+    "correlation_status_distribution": {
+      "MATCHED": 7,
+      "UNMATCHED": 1
+    },
+    "unmatched_standalone_emitted": 2,
+    "subsequently_associated_count": 0
+  }
+}
