@@ -6,7 +6,7 @@ into standardized, versioned ground-truth categories while preserving original l
 for auditing. Never guesses silently: unmapped labels map strictly to 'other'.
 """
 
-from typing import Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 from src.layer1_telemetry.contracts.canonical_flow import GroundTruthAnnotation
 
 # Standard Multiclass Categories
