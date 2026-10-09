@@ -205,44 +205,44 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ initialSelectedAlertId }
   return (
     <div className="space-y-4 font-sans relative">
       {/* Search, Regex & Severity Filter Control Deck */}
-      <div className="p-4 rounded-xl bg-[#080D1A]/90 border border-slate-800 shadow-xl backdrop-blur-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="hud-panel hud-corner p-4 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
         {/* Left: Search Inputs */}
         <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[300px]">
           {/* Full-text search */}
           <div className="relative flex-1 min-w-[180px]">
-            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-cyan-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search 5-tuple, attack type, description..."
+              placeholder="Search 5-tuple, attack type, payload..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-[#00F0FF] font-mono"
+              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-cyan-400 font-mono shadow-inner"
             />
           </div>
 
           {/* Regex Filter */}
           <div className="relative min-w-[140px]">
-            <Terminal className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 transform -translate-y-1/2" />
+            <Terminal className="w-3.5 h-3.5 text-cyan-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Regex filter..."
+              placeholder="Regex: ^10\.0\..*"
               value={regexFilter}
               onChange={(e) => setRegexFilter(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-[#00F0FF] font-mono"
+              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-cyan-400 font-mono shadow-inner"
             />
           </div>
         </div>
 
         {/* Center: Severity Filter Chips */}
-        <div className="flex items-center gap-1.5 bg-slate-900 p-1 rounded-lg border border-slate-800 font-mono text-[11px]">
-          <Filter className="w-3.5 h-3.5 text-slate-500 ml-1 mr-0.5" />
+        <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800/80 font-mono text-[11px]">
+          <Filter className="w-3.5 h-3.5 text-cyan-400 ml-1 mr-0.5" />
           {['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].map((lvl) => (
             <button
               key={lvl}
               onClick={() => setSeverityFilter(lvl)}
-              className={`px-2 py-0.5 rounded font-semibold transition-colors ${
+              className={`px-2.5 py-0.5 rounded font-bold transition-all ${
                 severityFilter === lvl
-                  ? 'bg-[#00F0FF]/20 text-[#00F0FF] border border-[#00F0FF]/40'
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-[0_0_8px_rgba(0,240,255,0.3)]'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -252,12 +252,12 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ initialSelectedAlertId }
         </div>
 
         {/* Right: Keyboard Shortcuts Hint */}
-        <div className="hidden xl:flex items-center gap-2 text-slate-500 font-mono text-[11px]">
-          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">J/K</span>
-          <span>Move</span>
-          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">Enter</span>
-          <span>Drawer</span>
-          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">Esc</span>
+        <div className="hidden xl:flex items-center gap-2 text-slate-400 font-mono text-[11px]">
+          <span className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-400 font-bold">J/K</span>
+          <span>Scroll</span>
+          <span className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-400 font-bold">Enter</span>
+          <span>Dossier</span>
+          <span className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-400 font-bold">Esc</span>
           <span>Close</span>
         </div>
       </div>
@@ -265,7 +265,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ initialSelectedAlertId }
       {/* Virtualized Alert Table & Forensic Drawer Container */}
       <div className="grid grid-cols-1 gap-4 relative">
         <Panel
-          title="Security Alert Queue & Forensic Inspector"
+          title="Tactical Security Alert Stream & Forensic Drilldown"
           statusLabel={`${filteredAlerts.length} Matching Records`}
           bodyClassName="p-0 overflow-hidden"
         >

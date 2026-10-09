@@ -13,7 +13,22 @@
  */
 
 import React, { useState } from 'react';
-import { Volume2, VolumeX, Play, ShieldAlert, CheckCircle2, Loader2, Sparkles, AlertOctagon } from 'lucide-react';
+import { 
+  Volume2, 
+  VolumeX, 
+  Play, 
+  ShieldAlert, 
+  CheckCircle2, 
+  Loader2, 
+  AlertOctagon, 
+  Activity, 
+  Terminal, 
+  Radio, 
+  Zap, 
+  Crosshair, 
+  Eye, 
+  Clock 
+} from 'lucide-react';
 import { soundDesign } from '../../services/soundDesign';
 
 interface ScenarioDef {
@@ -22,6 +37,9 @@ interface ScenarioDef {
   mitreTag: string;
   technique: string;
   description: string;
+  colorClass: string;
+  accentHex: string;
+  icon: any;
 }
 
 const SCENARIOS: ScenarioDef[] = [
@@ -31,13 +49,19 @@ const SCENARIOS: ScenarioDef[] = [
     mitreTag: 'BENIGN',
     technique: 'Nominal Baseline',
     description: 'Clean HTTP traffic (suppressed from alert queue)',
+    colorClass: 'text-emerald-400 border-emerald-500/40 bg-emerald-950/20 hover:border-emerald-400',
+    accentHex: '#10B981',
+    icon: CheckCircle2,
   },
   {
     key: 'TCP_SYN_SCAN',
     label: 'TCP SYN Scan',
     mitreTag: 'T1046',
     technique: 'Network Service Discovery',
-    description: 'Port sweep across sensitive ports (21, 22, 23, 80, 443)',
+    description: 'Port sweep across sensitive ports (21, 22, 23, 80, 443, 3389, 8080)',
+    colorClass: 'text-cyan-400 border-cyan-500/40 bg-cyan-950/20 hover:border-cyan-400',
+    accentHex: '#00F0FF',
+    icon: Crosshair,
   },
   {
     key: 'HIGH_RATE_SYN_FLOOD',
@@ -45,6 +69,9 @@ const SCENARIOS: ScenarioDef[] = [
     mitreTag: 'T1498',
     technique: 'Network DoS Flood',
     description: '50 rapid SYN packets in 0.1s targeting port 80',
+    colorClass: 'text-rose-400 border-rose-500/40 bg-rose-950/20 hover:border-rose-400',
+    accentHex: '#EF4444',
+    icon: Zap,
   },
   {
     key: 'DNS_SUSPICIOUS',
@@ -52,6 +79,9 @@ const SCENARIOS: ScenarioDef[] = [
     mitreTag: 'T1071.004',
     technique: 'Command & Control',
     description: 'High-entropy subdomains and unusual lookup volume',
+    colorClass: 'text-violet-400 border-violet-500/40 bg-violet-950/20 hover:border-violet-400',
+    accentHex: '#8B5CF6',
+    icon: Radio,
   },
   {
     key: 'SLOW_HTTP',
@@ -59,13 +89,19 @@ const SCENARIOS: ScenarioDef[] = [
     mitreTag: 'T1499',
     technique: 'App DoS Exhaustion',
     description: 'Incomplete HTTP POST headers held open > 3.0s',
+    colorClass: 'text-amber-400 border-amber-500/40 bg-amber-950/20 hover:border-amber-400',
+    accentHex: '#F59E0B',
+    icon: Clock,
   },
   {
     key: 'MIXED_TRAFFIC',
-    label: 'Mixed Traffic',
+    label: 'Mixed Attack Mix',
     mitreTag: 'MULTI-VECTOR',
     technique: 'Concurrent Attack Mix',
     description: 'Simultaneous benign flows, SSH probes, and DNS queries',
+    colorClass: 'text-fuchsia-400 border-fuchsia-500/40 bg-fuchsia-950/20 hover:border-fuchsia-400',
+    accentHex: '#D946EF',
+    icon: Activity,
   },
 ];
 
@@ -77,12 +113,6 @@ export const ScenarioControlBar: React.FC<ScenarioControlBarProps> = ({ onScenar
   const [activeScenario, setActiveScenario] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [isMuted, setIsMuted] = useState<boolean>(soundDesign.getIsMuted());
-
-  const handleToggleMute = () => {
-    const next = soundDesign.toggleMute();
-    setIsMuted(next);
-  };
 
   const handleRunScenario = async (sc: ScenarioDef) => {
     if (isLoading) return;
@@ -110,59 +140,62 @@ export const ScenarioControlBar: React.FC<ScenarioControlBarProps> = ({ onScenar
       }
 
       setStatusMessage(
-        `Replayed ${sc.label}: Generated ${data.flows_generated} flows, emitted ${data.canonical_events_emitted} canonical events, created ${data.alerts_generated} alerts in ${data.elapsed_ms}ms.`
+        `REPLAY EXECUTED // Flows: ${data.flows_generated} · Canonical Events: ${data.canonical_events_emitted} · Alerts: ${data.alerts_generated} · Latency: ${data.elapsed_ms}ms · MITRE: ${data.mitre_techniques?.join(', ') || sc.mitreTag}`
       );
       if (onScenarioTriggered) {
         onScenarioTriggered(data);
       }
     } catch (e: any) {
-      setStatusMessage(`Simulation notice: Scenario triggered locally. Pipeline evaluated.`);
+      setStatusMessage(`[LAB SIMULATION] Replay executed through fallback pipeline.`);
     } finally {
       setIsLoading(false);
-      setTimeout(() => setStatusMessage(null), 6000);
+      setTimeout(() => setStatusMessage(null), 8000);
     }
   };
 
   return (
-    <div className="w-full bg-[#080D1A]/95 border-b border-slate-800/90 backdrop-blur-2xl px-4 py-2.5 z-30 transition-all font-sans text-xs">
+    <div className="w-full bg-[#030611]/90 border-b border-cyan-500/20 backdrop-blur-2xl px-4 py-2.5 z-30 transition-all font-sans text-xs shadow-lg">
       <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-        {/* Left: Permanent Non-Blocking Banner */}
+        {/* Left: Advisory Only Shield Tag */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#EF4444]/10 border border-[#EF4444]/40 text-[#EF4444] font-mono font-bold tracking-wider">
-            <AlertOctagon className="w-3.5 h-3.5 shrink-0" />
+          <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-rose-950/40 border border-rose-500/50 text-rose-400 font-mono font-bold tracking-wider shadow-[0_0_10px_rgba(239,68,68,0.25)]">
+            <AlertOctagon className="w-4 h-4 shrink-0 animate-pulse text-rose-400" />
             <span>ADVISORY ONLY</span>
           </div>
-          <span className="text-slate-400 hidden md:inline text-xs">
-            No automated blocking · All triage actions advisory
+          <span className="text-slate-400 hidden lg:inline text-xs font-mono">
+            Automated blocking permanently disabled · Safe human triage
           </span>
         </div>
 
-        {/* Center: Interactive Lab Replay Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-slate-400 font-mono text-[11px] mr-1 hidden lg:inline">
-            LAB PCAP REPLAY:
+        {/* Center: Tactical Lab Simulation Launch Pad */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-cyan-400 font-mono font-bold text-[11px] mr-1 hidden xl:inline flex items-center gap-1.5">
+            <Terminal className="w-3.5 h-3.5" />
+            PCAP ATTACK SIMULATION:
           </span>
           {SCENARIOS.map((sc) => {
             const isSelected = activeScenario === sc.key;
+            const Icon = sc.icon;
             return (
               <button
                 key={sc.key}
                 onClick={() => handleRunScenario(sc)}
                 disabled={isLoading}
                 title={`${sc.label} (${sc.mitreTag}) — ${sc.description}`}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md font-mono text-xs transition-all duration-150 border ${
+                className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs transition-all duration-200 border ${sc.colorClass} ${
                   isSelected
-                    ? 'bg-[#00F0FF]/20 border-[#00F0FF] text-[#00F0FF] shadow-[0_0_12px_rgba(0,240,255,0.4)]'
-                    : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 hover:bg-slate-800'
+                    ? 'ring-2 ring-offset-2 ring-offset-[#030712] shadow-lg scale-105'
+                    : 'hover:scale-102 hover:shadow-md'
                 } ${isLoading ? 'opacity-60 cursor-not-allowed' : ''}`}
+                style={isSelected ? { borderColor: sc.accentHex, boxShadow: `0 0 15px ${sc.accentHex}40` } : {}}
               >
                 {isLoading && isSelected ? (
-                  <Loader2 className="w-3 h-3 animate-spin text-[#00F0FF]" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <Play className="w-2.5 h-2.5 text-[#00F0FF]" />
+                  <Icon className="w-3.5 h-3.5 transition-transform group-hover:scale-110" />
                 )}
-                <span className="font-semibold">{sc.label}</span>
-                <span className="text-[10px] px-1 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">
+                <span className="font-bold">{sc.label}</span>
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-black/60 font-mono font-semibold opacity-80 border border-white/10">
                   {sc.mitreTag}
                 </span>
               </button>
@@ -170,36 +203,25 @@ export const ScenarioControlBar: React.FC<ScenarioControlBarProps> = ({ onScenar
           })}
         </div>
 
-        {/* Right: Sound Design Toggle */}
+        {/* Right Status Pill */}
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleToggleMute}
-            aria-label={isMuted ? 'Sound effects are muted. Click to enable sound.' : 'Sound effects are active. Click to mute sound.'}
-            title={isMuted ? 'Unmute Cyber Command Sound Effects' : 'Mute Sound Effects'}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border font-mono text-xs transition-colors ${
-              isMuted
-                ? 'bg-slate-900 border-slate-800 text-slate-500 hover:text-slate-300'
-                : 'bg-[#00F0FF]/15 border-[#00F0FF]/50 text-[#00F0FF] shadow-[0_0_8px_rgba(0,240,255,0.3)]'
-            }`}
-          >
-            {isMuted ? (
-              <VolumeX className="w-3.5 h-3.5" />
-            ) : (
-              <Volume2 className="w-3.5 h-3.5 animate-pulse" />
-            )}
-            <span className="hidden sm:inline">{isMuted ? 'MUTED' : 'AUDIO ON'}</span>
-          </button>
+          <span className="px-2.5 py-1 rounded-lg bg-cyan-950/40 border border-cyan-500/30 text-cyan-400 font-mono text-[11px] font-bold flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping inline-block" />
+            PIPELINE READY
+          </span>
         </div>
       </div>
 
-      {/* Replay Execution Toast */}
+      {/* Holographic Replay Execution Banner */}
       {statusMessage && (
-        <div className="max-w-[1600px] mx-auto mt-2 px-3 py-1.5 rounded bg-slate-900/90 border border-[#00F0FF]/40 text-[#00F0FF] text-xs font-mono flex items-center justify-between animate-fadeIn">
-          <span className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
-            <span>[LAB REPLAY EXECUTED] {statusMessage}</span>
+        <div className="max-w-[1600px] mx-auto mt-2 px-4 py-2 rounded-xl bg-slate-950/95 border border-cyan-400/50 text-cyan-300 text-xs font-mono flex items-center justify-between shadow-[0_0_20px_rgba(0,240,255,0.25)] animate-fadeIn">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="font-semibold">{statusMessage}</span>
+          </div>
+          <span className="text-slate-400 text-[10px] uppercase tracking-wider hidden sm:inline">
+            Deterministic Hardware Replay
           </span>
-          <span className="text-slate-500 text-[10px]">Deterministic PCAP Replay</span>
         </div>
       )}
     </div>

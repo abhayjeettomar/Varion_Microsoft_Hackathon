@@ -175,6 +175,11 @@ class SoundDesignService {
       // safe fallback
     }
   }
+
+  /** Alias for playTactileClick */
+  public playClick(): void {
+    this.playTactileClick();
+  }
 }
 
 export const soundDesign = new SoundDesignService();

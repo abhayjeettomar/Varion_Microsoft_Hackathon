@@ -5,7 +5,7 @@ import { SeverityBadge } from '../common/SeverityBadge';
 import { RotateCcw, ZoomIn, ZoomOut, Sparkles } from 'lucide-react';
 
 interface SceneAProps {
-  activeFilter?: SeverityLevel | 'ALL';
+  activeFilter?: SeverityLevel | 'ALL' | string;
   selectedAlertId?: string | null;
   onSelectAlert?: (alertId: string) => void;
   hoveredTimelineAlertId?: string | null;

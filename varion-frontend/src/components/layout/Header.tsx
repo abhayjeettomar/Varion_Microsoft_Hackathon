@@ -1,6 +1,20 @@
-import React, { useState } from 'react';
-import { PROJECT_FACTS } from '../../content/projectFacts';
-import { Info, Sliders, Sun, Moon } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { 
+  ShieldAlert, 
+  Activity, 
+  Radar, 
+  Terminal, 
+  Layers, 
+  Clock, 
+  Volume2, 
+  VolumeX, 
+  Sliders, 
+  Info, 
+  Zap, 
+  Cpu,
+  Radio
+} from 'lucide-react';
+import { soundDesign } from '../../services/soundDesign';
 
 export type NavView = 'overview' | 'alerts' | 'metrics' | 'drift' | 'pipeline';
 
@@ -20,169 +34,146 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenAbout,
   isReducedMotion,
   onToggleReducedMotion,
-  theme,
-  onToggleTheme
 }) => {
-  const [isTitleHovered, setIsTitleHovered] = useState(false);
-  const [isTitlePulsing, setIsTitlePulsing] = useState(false);
+  const [timeUtc, setTimeUtc] = useState<string>('');
+  const [isMuted, setIsMuted] = useState<boolean>(soundDesign.getIsMuted());
 
-  const handleTitleClick = () => {
-    setIsTitlePulsing(true);
-    setTimeout(() => setIsTitlePulsing(false), 700);
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setTimeUtc(now.toUTCString().slice(17, 25) + ' UTC');
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleToggleSound = () => {
+    const next = soundDesign.toggleMute();
+    setIsMuted(next);
   };
 
-  const navTabs: { id: NavView; label: string }[] = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'alerts', label: 'Alerts' },
-    { id: 'metrics', label: 'Metrics' },
-    { id: 'drift', label: 'Drift' },
-    { id: 'pipeline', label: 'Pipeline' },
+  const navTabs: { id: NavView; label: string; icon: any; tag?: string }[] = [
+    { id: 'overview', label: 'Threat Radar', icon: Radar, tag: 'LIVE' },
+    { id: 'alerts', label: 'Security Alerts', icon: ShieldAlert, tag: 'FEED' },
+    { id: 'metrics', label: 'ML Laboratory', icon: Activity, tag: 'T=0.03' },
+    { id: 'drift', label: 'Feature Drift', icon: Cpu, tag: 'PSI/KS' },
+    { id: 'pipeline', label: 'Pipeline Ledger', icon: Layers, tag: 'ZERO-LOSS' },
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#070b13]/95 border-b border-slate-200 dark:border-slate-800 backdrop-blur-md px-6 py-3 font-sans select-none transition-colors">
-      <div className="max-w-[1600px] mx-auto flex flex-col gap-3">
-        {/* Top Bar: Brand, Controls & Badges */}
+    <header className="sticky top-0 z-40 bg-[#040814]/95 border-b border-cyan-500/20 backdrop-blur-2xl px-4 lg:px-6 py-2.5 font-sans select-none shadow-[0_4px_30px_rgba(0,0,0,0.8)]">
+      <div className="max-w-[1600px] mx-auto flex flex-col gap-2.5">
+        {/* Top Operational Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4">
+          {/* Brand Identity with Cyber Core */}
           <div className="flex items-center gap-3">
-            <span className="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-500 dark:text-sky-400 shadow-sm">
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="6" cy="6" r="3"/>
-                <circle cx="18" cy="6" r="3"/>
-                <circle cx="12" cy="18" r="3"/>
-                <line x1="8.5" y1="7.5" x2="10.5" y2="15.5"/>
-                <line x1="15.5" y1="7.5" x2="13.5" y2="15.5"/>
-                <line x1="9" y1="6" x2="15" y2="6"/>
-              </svg>
-            </span>
-            <span className="font-mono font-extrabold text-xl tracking-widest text-slate-900 dark:text-white">
-              {PROJECT_FACTS.identity.name}
-            </span>
-            <span className="text-xs font-mono text-slate-600 dark:text-slate-500 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hidden sm:inline font-semibold">
-              SOC CONSOLE
-            </span>
+            <div className="relative group cursor-pointer" onClick={() => onSelectView('overview')}>
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shadow-[0_0_15px_rgba(0,240,255,0.3)] transition-all group-hover:scale-105 group-hover:border-cyan-400">
+                <Radio className="w-5 h-5 animate-pulse text-cyan-300" />
+              </div>
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10B981] animate-ping" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400" />
+            </div>
+
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono font-black text-lg tracking-widest text-white text-glow-cyan">
+                  PROJECT VARION
+                </span>
+                <span className="text-[10px] font-mono font-bold text-cyan-400 px-2 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/40 tracking-wider">
+                  CYBER COMMAND v2.0
+                </span>
+              </div>
+              <p className="text-[11px] font-mono text-slate-400 tracking-tight">
+                ENTERPRISE ML-NIDS // MICROSOFT INNOVATE 2026 // TEAM ID: 422
+              </p>
+            </div>
           </div>
 
-          {/* Right Controls: Advisory Badge, Simulation Notice, Motion, Theme & About */}
+          {/* Right Status & Controls HUD */}
           <div className="flex items-center gap-3 font-mono text-xs">
-            {/* Advisory Badge (ONLY place shown) */}
-            <span className="px-3.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/40 text-xs font-bold tracking-wider shadow-sm">
-              {PROJECT_FACTS.identity.advisoryBadge}
-            </span>
+            {/* Live UTC Clock */}
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950/90 border border-slate-800 text-slate-300 text-xs">
+              <Clock className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="font-bold text-white tracking-wider">{timeUtc}</span>
+            </div>
 
-            {/* Simulation Label */}
-            <span className="hidden lg:inline text-xs text-slate-500 dark:text-slate-400">
-              {PROJECT_FACTS.identity.simulationNotice}
-            </span>
+            {/* Advisory Defense Posture Badge */}
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/40 text-emerald-400 font-bold tracking-wider text-xs shadow-[0_0_12px_rgba(16,185,129,0.2)]">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>ADVISORY ONLY // NO BLOCKING</span>
+            </div>
 
-            {/* Dark / Light Mode Toggle */}
+            {/* Audio Toggle */}
             <button
-              onClick={onToggleTheme}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:border-slate-300 dark:hover:border-slate-700 transition-colors text-xs font-bold shadow-sm"
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              onClick={handleToggleSound}
+              aria-label={isMuted ? 'Audio muted. Click to enable sound.' : 'Audio enabled. Click to mute.'}
+              title={isMuted ? 'Enable Tactical Audio' : 'Mute Tactical Audio'}
+              className={`p-2 rounded-lg border transition-all ${
+                isMuted
+                  ? 'bg-slate-900 border-slate-800 text-slate-500 hover:text-slate-300'
+                  : 'bg-cyan-500/15 border-cyan-500/50 text-cyan-300 shadow-[0_0_10px_rgba(0,240,255,0.3)]'
+              }`}
             >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="w-4 h-4 text-amber-400" />
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4 text-sky-600" />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              )}
+              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
 
-            {/* Reduce Motion */}
+            {/* Motion Toggle */}
             <button
               onClick={onToggleReducedMotion}
-              className={`p-2 rounded-lg border text-xs transition-colors ${
+              title={isReducedMotion ? 'Enable Dynamic Animations' : 'Reduce Motion'}
+              className={`p-2 rounded-lg border transition-all ${
                 isReducedMotion
-                  ? 'bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/30'
-                  : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-amber-500/15 border-amber-500/50 text-amber-400'
+                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
               }`}
-              title="Toggle reduced motion"
-              aria-label="Toggle reduced motion"
             >
               <Sliders className="w-4 h-4" />
             </button>
 
-            {/* About Drawer */}
+            {/* About Drawer Toggle */}
             <button
               onClick={onOpenAbout}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white transition-colors text-xs font-bold shadow-sm"
+              title="System Architecture & Integrity Info"
+              className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-cyan-300 hover:border-cyan-500/40 transition-all"
             >
-              <Info className="w-4 h-4 text-sky-500 dark:text-sky-400" />
-              <span>About</span>
+              <Info className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Interactive Hero Heading: Catch the Attack the Signature Miss */}
-        <div className="pt-2 border-t border-slate-200 dark:border-slate-800/60">
-          <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2">
-            <div
-              onClick={handleTitleClick}
-              onMouseEnter={() => setIsTitleHovered(true)}
-              onMouseLeave={() => setIsTitleHovered(false)}
-              className="relative group cursor-pointer select-none inline-block max-w-fit transition-transform duration-200 active:scale-[0.98]"
-              title="Click to trigger anomaly telemetry pulse"
-            >
-              {/* Animated text with gradient shimmer on hover & click */}
-              <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight font-sans transition-all duration-300 ${
-                isTitlePulsing
-                  ? 'text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-cyan-600 to-emerald-600 dark:from-sky-300 dark:via-cyan-200 dark:to-emerald-300 drop-shadow-[0_0_20px_rgba(14,165,233,0.4)] scale-[1.01]'
-                  : isTitleHovered
-                  ? 'text-transparent bg-clip-text bg-gradient-to-r from-slate-900 via-sky-600 to-cyan-600 dark:from-white dark:via-sky-300 dark:to-cyan-400 drop-shadow-[0_0_15px_rgba(14,165,233,0.3)] translate-x-1'
-                  : 'text-slate-900 dark:text-white'
-              }`}>
-                {PROJECT_FACTS.identity.problemStatementTitle}
-              </h1>
-
-              {/* Holographic underline beam that expands on hover / click */}
-              <div className="relative mt-1.5 h-[2px] w-full overflow-hidden">
-                <div
-                  className={`h-full bg-gradient-to-r from-transparent via-sky-500 dark:via-sky-400 to-transparent transition-all duration-500 ease-out ${
-                    isTitleHovered || isTitlePulsing ? 'w-full opacity-100 scale-x-100' : 'w-0 opacity-0 scale-x-0'
-                  }`}
-                />
-              </div>
-
-              {/* Click Radar Pulse Wave Ring */}
-              {isTitlePulsing && (
-                <span className="absolute inset-0 -m-2 rounded-xl border border-sky-500 dark:border-sky-400/80 animate-ping pointer-events-none" />
-              )}
-            </div>
-
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-normal font-sans">
-              {PROJECT_FACTS.identity.problemOneLine}
-            </p>
-          </div>
-        </div>
-
-        {/* View Navigation Tabs */}
-        <nav 
-          className="hidden md:flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800/60 font-sans text-sm"
-          role="tablist"
-          aria-label="Console views"
-        >
+        {/* Bottom Navigation Segment Strip */}
+        <nav className="flex items-center gap-1.5 pt-1 overflow-x-auto scrollbar-none" aria-label="Console Navigation">
           {navTabs.map((tab) => {
             const isActive = activeView === tab.id;
+            const Icon = tab.icon;
             return (
               <button
                 key={tab.id}
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => onSelectView(tab.id)}
-                className={`relative px-4 py-2 rounded-lg font-bold transition-colors ${
+                onClick={() => {
+                  soundDesign.playClick();
+                  onSelectView(tab.id);
+                }}
+                className={`relative group flex items-center gap-2 px-4 py-2 rounded-xl font-mono text-xs font-bold transition-all duration-200 select-none whitespace-nowrap border ${
                   isActive
-                    ? 'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900/60'
+                    ? 'bg-gradient-to-r from-cyan-500/20 via-cyan-500/10 to-transparent border-cyan-500 text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.25)]'
+                    : 'bg-slate-950/60 border-slate-800/80 text-slate-400 hover:text-white hover:border-slate-700 hover:bg-slate-900/60'
                 }`}
               >
+                <Icon className={`w-4 h-4 transition-transform group-hover:scale-110 ${isActive ? 'text-cyan-400' : 'text-slate-400'}`} />
                 <span>{tab.label}</span>
+                {tab.tag && (
+                  <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono ${
+                    isActive ? 'bg-cyan-500/30 text-cyan-200 border border-cyan-500/40' : 'bg-slate-900 text-slate-400'
+                  }`}>
+                    {tab.tag}
+                  </span>
+                )}
+                {/* Active Indicator Underline */}
+                {isActive && (
+                  <div className="absolute bottom-0 left-2 right-2 h-[2px] bg-cyan-400 shadow-[0_0_8px_#00F0FF] rounded-full" />
+                )}
               </button>
             );
           })}

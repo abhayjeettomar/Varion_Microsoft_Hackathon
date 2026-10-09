@@ -68,14 +68,14 @@ export const DriftView: React.FC = () => {
   return (
     <div className="space-y-6 font-sans">
       {/* Top Banner: Real-time PSI Drift Monitoring */}
-      <div className="p-4 rounded-xl bg-[#080D1A]/90 border border-slate-800 shadow-xl backdrop-blur-2xl flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+      <div className="hud-panel hud-corner p-4 rounded-xl flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#00F0FF]/10 border border-[#00F0FF]/30 flex items-center justify-center text-[#00F0FF]">
-            <Activity className="w-4 h-4" />
+          <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.2)]">
+            <Activity className="w-5 h-5 animate-pulse" />
           </div>
           <div>
-            <div className="font-bold text-white tracking-wide">
-              STREAMING FEATURE DRIFT & DATASET STABILITY
+            <div className="font-bold text-white tracking-wide text-glow-cyan text-sm">
+              STREAMING FEATURE DRIFT & SENSOR STABILITY MATRIX
             </div>
             <div className="text-slate-400 text-[11px] font-sans">
               Populations: Reference Baseline (Train Split) vs. Live Rolling Watermark (1,000 flows)
@@ -86,9 +86,9 @@ export const DriftView: React.FC = () => {
         <button
           onClick={loadDriftData}
           disabled={isLoading}
-          className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white flex items-center gap-2 font-mono"
+          className="px-3.5 py-1.5 rounded-lg bg-slate-950 border border-cyan-500/40 text-cyan-300 hover:text-white hover:border-cyan-400 flex items-center gap-2 font-mono transition-all shadow-sm"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#00F0FF]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-cyan-400' : ''}`} />
           <span>Re-Evaluate Drift</span>
         </button>
       </div>

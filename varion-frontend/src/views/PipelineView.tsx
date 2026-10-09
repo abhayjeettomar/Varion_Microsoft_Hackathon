@@ -113,18 +113,18 @@ export const PipelineView: React.FC = () => {
   return (
     <div className="space-y-6 font-sans text-slate-100">
       {/* Top Banner: Advisory Invariant & Process Memory */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-slate-900/90 border border-slate-800 shadow-xl backdrop-blur-md">
+      <div className="hud-panel hud-corner flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+          <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.2)]">
             <Layers className="w-5 h-5 animate-pulse" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-white tracking-wide">
+              <h2 className="text-base font-bold text-white tracking-wide text-glow-cyan">
                 PROJECT VARION 3-LAYER DISTRIBUTED PIPELINE
               </h2>
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                LIVE TELEMETRY
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                LIVE HARDWARE TELEMETRY
               </span>
             </div>
             <p className="text-xs text-slate-400 font-mono">
@@ -133,21 +133,21 @@ export const PipelineView: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-4 text-xs font-mono">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800">
-            <span className="text-slate-500">PROCESS RSS:</span>
+        <div className="flex items-center gap-3 text-xs font-mono">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800">
+            <span className="text-slate-400">PROCESS RSS:</span>
             <span className="text-cyan-400 font-bold">{data?.process_total_memory_mb ?? 48.5} MB</span>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950/80 border border-emerald-900/40 text-emerald-400 font-bold">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/40 text-emerald-400 font-bold">
             <CheckCircle2 className="w-4 h-4" />
             <span>ADVISORY ONLY (AUTO_BLOCK=FALSE)</span>
           </div>
           <button
             onClick={loadData}
             title="Refresh pipeline metrics"
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-white transition-colors"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-cyan-400' : ''}`} />
           </button>
         </div>
       </div>

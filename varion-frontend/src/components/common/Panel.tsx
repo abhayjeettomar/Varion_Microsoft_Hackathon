@@ -8,6 +8,7 @@ interface PanelProps {
   children: React.ReactNode;
   className?: string;
   bodyClassName?: string;
+  headerClassName?: string;
 }
 
 export const Panel: React.FC<PanelProps> = ({
@@ -17,23 +18,28 @@ export const Panel: React.FC<PanelProps> = ({
   actions,
   children,
   className = '',
-  bodyClassName = ''
+  bodyClassName = '',
+  headerClassName = ''
 }) => {
   return (
     <div
-      className={`rounded-xl bg-white dark:bg-[#0c121e] border border-slate-200 dark:border-slate-800/80 transition-colors shadow-sm overflow-hidden flex flex-col ${className}`}
+      className={`hud-panel hud-corner rounded-2xl overflow-hidden flex flex-col ${className}`}
     >
-      {/* Clean Enterprise Header */}
+      {/* High-Tech Cyber Command Header */}
       {(title || statusLabel || actions) && (
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/80 dark:bg-[#090d15] flex items-center justify-between gap-3 shrink-0">
+        <div className={`px-5 py-3.5 border-b border-cyan-500/20 bg-gradient-to-r from-slate-950/90 via-[#070D1F]/90 to-slate-950/90 flex items-center justify-between gap-3 shrink-0 ${headerClassName}`}>
           <div className="flex items-center gap-3 truncate">
+            {/* Glowing Technical Pulse LED */}
+            <span className="w-2 h-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF] shrink-0 inline-block animate-pulse" />
+            
             {title && (
-              <h2 className="text-sm font-bold font-sans tracking-wide text-slate-900 dark:text-slate-100 uppercase truncate">
-                {title}
+              <h2 className="text-xs font-mono font-bold tracking-widest text-white uppercase truncate flex items-center gap-2">
+                <span>{title}</span>
               </h2>
             )}
+            
             {statusLabel && (
-              <span className="text-xs font-mono font-medium text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800">
+              <span className="text-[10px] font-mono font-bold text-cyan-300 px-2 py-0.5 rounded bg-cyan-950/50 border border-cyan-500/40 tracking-wider shadow-sm">
                 {statusLabel}
               </span>
             )}
@@ -42,7 +48,7 @@ export const Panel: React.FC<PanelProps> = ({
           <div className="flex items-center gap-2.5 shrink-0">
             {actions}
             {sourceLabel && (
-              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider hidden sm:inline">
+              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider hidden sm:inline px-2 py-0.5 rounded bg-slate-900/60 border border-slate-800">
                 {sourceLabel}
               </span>
             )}
@@ -51,7 +57,7 @@ export const Panel: React.FC<PanelProps> = ({
       )}
 
       {/* Main Panel Content */}
-      <div className={`flex-1 ${bodyClassName}`}>
+      <div className={`flex-1 relative ${bodyClassName}`}>
         {children}
       </div>
     </div>

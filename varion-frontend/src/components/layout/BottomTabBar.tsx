@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavView } from './Header';
-import { LayoutDashboard, Bell, BarChart2, TrendingUp, Layers } from 'lucide-react';
+import { Radar, ShieldAlert, Activity, Cpu, Layers } from 'lucide-react';
+import { soundDesign } from '../../services/soundDesign';
 
 interface BottomTabBarProps {
   activeView: NavView;
@@ -9,16 +10,16 @@ interface BottomTabBarProps {
 
 export const BottomTabBar: React.FC<BottomTabBarProps> = ({ activeView, onSelectView }) => {
   const tabs = [
-    { id: 'overview' as NavView, label: 'Overview', icon: LayoutDashboard },
-    { id: 'alerts' as NavView, label: 'Alerts', icon: Bell },
-    { id: 'metrics' as NavView, label: 'Metrics', icon: BarChart2 },
-    { id: 'drift' as NavView, label: 'Drift', icon: TrendingUp },
-    { id: 'pipeline' as NavView, label: 'Pipeline', icon: Layers },
+    { id: 'overview' as NavView, label: 'Radar', icon: Radar },
+    { id: 'alerts' as NavView, label: 'Alerts', icon: ShieldAlert },
+    { id: 'metrics' as NavView, label: 'Metrics', icon: Activity },
+    { id: 'drift' as NavView, label: 'Drift', icon: Cpu },
+    { id: 'pipeline' as NavView, label: 'Ledger', icon: Layers },
   ];
 
   return (
     <nav 
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#070b13]/95 border-t border-slate-200 dark:border-slate-800 backdrop-blur-md flex items-center justify-around p-1.5 font-sans text-xs transition-colors"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#030611]/95 border-t border-cyan-500/30 backdrop-blur-2xl flex items-center justify-around p-1.5 font-mono text-xs transition-colors shadow-[0_-4px_20px_rgba(0,0,0,0.8)]"
       role="tablist"
       aria-label="Mobile navigation"
     >
@@ -31,15 +32,18 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({ activeView, onSelect
             key={tab.id}
             role="tab"
             aria-selected={isActive}
-            onClick={() => onSelectView(tab.id)}
-            className={`min-h-[48px] min-w-[48px] flex flex-col items-center justify-center gap-1 px-2.5 py-1 rounded-lg transition-colors ${
+            onClick={() => {
+              soundDesign.playClick();
+              onSelectView(tab.id);
+            }}
+            className={`min-h-[48px] min-w-[48px] flex flex-col items-center justify-center gap-1 px-2.5 py-1 rounded-xl transition-all ${
               isActive 
-                ? 'text-sky-700 dark:text-sky-300 font-bold bg-sky-50 dark:bg-sky-500/10' 
-                : 'text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'text-cyan-300 font-bold bg-cyan-500/20 border border-cyan-500/40 shadow-[0_0_10px_rgba(0,240,255,0.3)]' 
+                : 'text-slate-400 font-medium hover:text-white'
             }`}
           >
             <Icon className="w-4 h-4" />
-            <span className="text-[11px] font-semibold">{tab.label}</span>
+            <span className="text-[10px] font-bold">{tab.label}</span>
           </button>
         );
       })}
