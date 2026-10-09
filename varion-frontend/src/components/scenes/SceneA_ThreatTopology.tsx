@@ -88,7 +88,7 @@ export const SceneA_ThreatTopology: React.FC<SceneAProps> = ({
       powerPreference: 'high-performance'
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+    renderer.setPixelRatio(1.0);
     rendererRef.current = renderer;
     container.appendChild(renderer.domElement);
 
@@ -452,6 +452,7 @@ export const SceneA_ThreatTopology: React.FC<SceneAProps> = ({
 
     const animate = () => {
       animFrameRef.current = requestAnimationFrame(animate);
+      if (typeof document !== 'undefined' && document.hidden) return;
       const time = clock.getElapsedTime();
 
       // Camera easing & user drag interpolation
@@ -476,29 +477,6 @@ export const SceneA_ThreatTopology: React.FC<SceneAProps> = ({
       // Counter-rotate tier rings
       tierRings.forEach((ring, idx) => {
         ring.rotation.z = time * (idx % 2 === 0 ? 0.04 : -0.03);
-      });
-
-      // Smooth harmonic node breathing (zero flicker)
-      meshMap.forEach((group, nodeId) => {
-        const base = nodeBasePositions.get(nodeId)!;
-        const idx = group.userData.index || 0;
-        const floatY = Math.sin(time * 1.4 + idx * 0.8) * 0.035;
-        const floatZ = Math.cos(time * 1.1 + idx * 0.6) * 0.025;
-        group.position.set(base.x, base.y + floatY, base.z + floatZ);
-      });
-
-      // Update connection lines smoothly
-      connectionEdges.forEach((edge) => {
-        const fromGroup = meshMap.get(edge.fromId);
-        const toGroup = meshMap.get(edge.toId);
-        if (fromGroup && toGroup) {
-          const posAttr = edge.line.geometry.attributes.position as THREE.BufferAttribute;
-          posAttr.setXYZ(0, fromGroup.position.x, fromGroup.position.y, fromGroup.position.z);
-          posAttr.setXYZ(1, toGroup.position.x, toGroup.position.y, toGroup.position.z);
-          posAttr.needsUpdate = true;
-          edge.points[0].copy(fromGroup.position);
-          edge.points[1].copy(toGroup.position);
-        }
       });
 
       // Smooth flowing stardust photon packets

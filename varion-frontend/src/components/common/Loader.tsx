@@ -177,7 +177,7 @@ export const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#030712] flex flex-col items-center justify-center font-mono select-none scanline-overlay text-slate-200"
+      className="fixed inset-0 z-50 bg-[#030712] flex flex-col items-center justify-center font-mono select-none text-slate-200"
       role="status"
       aria-live="polite"
     >

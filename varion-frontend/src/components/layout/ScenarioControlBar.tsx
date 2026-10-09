@@ -154,7 +154,7 @@ export const ScenarioControlBar: React.FC<ScenarioControlBarProps> = ({ onScenar
   };
 
   return (
-    <div className="w-full bg-[#030611]/90 border-b border-cyan-500/20 backdrop-blur-2xl px-4 py-2.5 z-30 transition-all font-sans text-xs shadow-lg">
+    <div className="w-full bg-[#050914] border-b border-cyan-500/20 px-4 py-2 z-30 transition-all font-sans text-xs shadow-md">
       <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
         {/* Left: Advisory Only Shield Tag */}
         <div className="flex items-center gap-3">

@@ -62,7 +62,7 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[#040814]/95 border-b border-cyan-500/20 backdrop-blur-2xl px-4 lg:px-6 py-2.5 font-sans select-none shadow-[0_4px_30px_rgba(0,0,0,0.8)]">
+    <header className="sticky top-0 z-40 bg-[#060a14] border-b border-cyan-500/20 px-4 lg:px-6 py-2.5 font-sans select-none shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
       <div className="max-w-[1600px] mx-auto flex flex-col gap-2.5">
         {/* Top Operational Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4">

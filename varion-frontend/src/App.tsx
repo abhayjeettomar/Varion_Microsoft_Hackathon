@@ -34,9 +34,6 @@ export const App: React.FC = () => {
         <Loader onComplete={() => setIsLoading(false)} />
       )}
 
-      {/* Micro-scanline overlay */}
-      <div className="fixed inset-0 scanline-overlay pointer-events-none z-40 opacity-40" />
-
       {/* Ambient Drift Atmosphere */}
       <AmbientAtmosphere />
 
