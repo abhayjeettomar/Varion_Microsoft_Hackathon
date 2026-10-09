@@ -113,7 +113,7 @@ export const PipelineView: React.FC = () => {
   return (
     <div className="space-y-6 font-sans text-slate-100">
       {/* Top Banner: Advisory Invariant & Process Memory */}
-      <div className="hud-panel hud-corner flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl">
+      <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.2)]">
             <Layers className="w-5 h-5 animate-pulse" />

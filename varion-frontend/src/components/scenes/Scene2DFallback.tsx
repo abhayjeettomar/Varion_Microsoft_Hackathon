@@ -1,187 +1,214 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { SeverityLevel } from '../../content/projectFacts';
+import { Shield, ShieldAlert, CheckCircle2, Server, Globe, Database, Radio, ArrowRight, X } from 'lucide-react';
 
 interface Scene2DFallbackProps {
   sceneType: 'topology' | 'traffic' | 'drift' | 'pipeline';
-  activeFilter?: SeverityLevel | 'ALL';
+  activeFilter?: SeverityLevel | 'ALL' | string;
   selectedAlertId?: string | null;
   onSelectNode?: (alertId: string) => void;
 }
 
+interface HostNode {
+  id: string;
+  name: string;
+  ip: string;
+  zone: 'Perimeter' | 'DMZ' | 'Internal' | 'Data Vault';
+  status: 'nominal' | 'alert' | 'investigating';
+  riskScore: number;
+  openPorts: number[];
+  alertId?: string;
+  cx: number;
+  cy: number;
+}
+
+const TOPOLOGY_HOSTS: HostNode[] = [
+  { id: 'gw-01', name: 'GATEWAY-01', ip: '192.168.1.1', zone: 'Perimeter', status: 'nominal', riskScore: 12, openPorts: [443, 80], cx: 80, cy: 130 },
+  { id: 'web-01', name: 'WEB-CLUSTER-A', ip: '10.0.0.10', zone: 'DMZ', status: 'nominal', riskScore: 18, openPorts: [80, 443], cx: 210, cy: 75 },
+  { id: 'web-02', name: 'WEB-CLUSTER-B', ip: '10.0.0.11', zone: 'DMZ', status: 'nominal', riskScore: 22, openPorts: [80, 443], cx: 210, cy: 185 },
+  { id: 'app-01', name: 'APP-AUTH-CORE', ip: '10.0.0.40', zone: 'Internal', status: 'alert', riskScore: 88, openPorts: [8080, 22], alertId: 'ALERT-DOS-DDOS-01', cx: 360, cy: 130 },
+  { id: 'db-01', name: 'DB-VAULT-PRIMARY', ip: '10.0.0.80', zone: 'Data Vault', status: 'investigating', riskScore: 64, openPorts: [5432], alertId: '49dbdc53-06ca-4dcd-96d9-1e11128da743', cx: 490, cy: 80 },
+  { id: 'proxy-01', name: 'EGRESS-PROXY', ip: '10.0.0.99', zone: 'Internal', status: 'nominal', riskScore: 14, openPorts: [3128], cx: 490, cy: 185 },
+];
+
 export const Scene2DFallback: React.FC<Scene2DFallbackProps> = ({
   sceneType,
-  activeFilter = 'ALL',
-  selectedAlertId,
   onSelectNode
 }) => {
+  const [selectedHost, setSelectedHost] = useState<HostNode | null>(TOPOLOGY_HOSTS[3]); // default selected is attack target
+
   if (sceneType === 'topology') {
     return (
-      <div className="w-full h-full p-4 flex flex-col justify-between font-mono text-xs">
-        <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
-          <span>2D Network Vector Topology Fallback</span>
-          <span className="text-sky-400">Low-Power / Reduced-Motion Mode</span>
+      <div className="w-full h-full p-4 flex flex-col justify-between font-sans relative select-none">
+        {/* Top Header bar with zone legend */}
+        <div className="flex flex-wrap items-center justify-between text-xs text-slate-400 border-b border-slate-800/80 pb-2.5 gap-2">
+          <div className="flex items-center gap-2 font-medium text-slate-200">
+            <Radio className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+            <span>Interactive Network Host Topology</span>
+          </div>
+          <div className="flex items-center gap-3 text-[11px] font-mono">
+            <span className="flex items-center gap-1.5 text-emerald-400">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" /> Nominal
+            </span>
+            <span className="flex items-center gap-1.5 text-rose-400">
+              <span className="w-2 h-2 rounded-full bg-rose-400 animate-ping" /> Threat Active
+            </span>
+            <span className="flex items-center gap-1.5 text-cyan-400">
+              <span className="w-2 h-2 rounded-full bg-cyan-400" /> Investigating
+            </span>
+          </div>
         </div>
 
-        {/* SVG Network Schematic */}
-        <div className="relative flex-1 flex items-center justify-center my-4">
-          <svg className="w-full h-48 max-w-lg" viewBox="0 0 500 200" fill="none">
-            {/* Connection Edges */}
-            <line x1="80" y1="100" x2="220" y2="50" stroke="#1E293B" strokeWidth="2" />
-            <line x1="80" y1="100" x2="220" y2="150" stroke="#1E293B" strokeWidth="2" />
-            <line x1="220" y1="50" x2="380" y2="40" stroke="#1E293B" strokeWidth="2" />
-            <line x1="220" y1="50" x2="380" y2="100" stroke="#EF4444" strokeWidth="2.5" strokeDasharray="4 2" />
-            <line x1="220" y1="150" x2="380" y2="160" stroke="#F97316" strokeWidth="2" />
+        {/* SVG Network Canvas */}
+        <div className="relative flex-1 flex items-center justify-center my-2 min-h-[260px]">
+          <svg className="w-full h-full max-h-[300px]" viewBox="0 0 580 260" fill="none">
+            {/* Zone Boundary Regions */}
+            <rect x="20" y="20" width="120" height="220" rx="12" fill="rgba(15, 23, 42, 0.4)" stroke="rgba(51, 65, 85, 0.4)" strokeDasharray="3 3" />
+            <text x="30" y="42" fill="#64748B" fontSize="10" fontWeight="bold">PERIMETER</text>
 
-            {/* Nodes */}
-            {/* Gateway */}
-            <circle cx="80" cy="100" r="14" fill="#0EA5E9" fillOpacity="0.2" stroke="#0EA5E9" strokeWidth="2" />
-            <text x="80" y="130" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="monospace">GW-01</text>
+            <rect x="155" y="20" width="110" height="220" rx="12" fill="rgba(15, 23, 42, 0.4)" stroke="rgba(51, 65, 85, 0.4)" strokeDasharray="3 3" />
+            <text x="165" y="42" fill="#64748B" fontSize="10" fontWeight="bold">DMZ ZONE</text>
 
-            {/* Internal Web */}
-            <circle cx="220" cy="50" r="12" fill="#10B981" fillOpacity="0.2" stroke="#10B981" strokeWidth="2" />
-            <text x="220" y="75" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="monospace">WEB-ALPHA</text>
+            <rect x="280" y="20" width="145" height="220" rx="12" fill="rgba(15, 23, 42, 0.4)" stroke="rgba(51, 65, 85, 0.4)" strokeDasharray="3 3" />
+            <text x="290" y="42" fill="#64748B" fontSize="10" fontWeight="bold">INTERNAL CORE</text>
 
-            {/* Internal App */}
-            <circle cx="220" cy="150" r="12" fill="#10B981" fillOpacity="0.2" stroke="#10B981" strokeWidth="2" />
-            <text x="220" y="175" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="monospace">APP-BETA</text>
+            <rect x="440" y="20" width="120" height="220" rx="12" fill="rgba(15, 23, 42, 0.4)" stroke="rgba(51, 65, 85, 0.4)" strokeDasharray="3 3" />
+            <text x="450" y="42" fill="#64748B" fontSize="10" fontWeight="bold">DATA VAULT</text>
 
-            {/* Attack Node - U2R Flagged */}
-            <g 
-              className="cursor-pointer" 
-              onClick={() => onSelectNode && onSelectNode('SAMPLE-ALERT-0x1A')}
-            >
-              <circle cx="380" cy="100" r="15" fill="#EF4444" fillOpacity="0.3" stroke="#EF4444" strokeWidth="2.5" />
-              <circle cx="380" cy="100" r="22" fill="none" stroke="#EF4444" strokeWidth="1" strokeDasharray="3 3" />
-              <text x="380" y="130" textAnchor="middle" fill="#EF4444" fontSize="10" fontWeight="bold" fontFamily="monospace">AUTH-NODE-04</text>
-            </g>
+            {/* Connection Vectors */}
+            {/* GW to Web */}
+            <line x1="80" y1="130" x2="210" y2="75" stroke="#334155" strokeWidth="1.5" />
+            <line x1="80" y1="130" x2="210" y2="185" stroke="#334155" strokeWidth="1.5" />
+            {/* Web to App */}
+            <line x1="210" y1="75" x2="360" y2="130" stroke="#334155" strokeWidth="1.5" />
+            <line x1="210" y1="185" x2="360" y2="130" stroke="#EF4444" strokeWidth="2" strokeDasharray="4 2" />
+            {/* App to DB & Proxy */}
+            <line x1="360" y1="130" x2="490" y2="80" stroke="#00F0FF" strokeWidth="2" strokeDasharray="4 2" />
+            <line x1="360" y1="130" x2="490" y2="185" stroke="#334155" strokeWidth="1.5" />
 
-            {/* Botnet Node */}
-            <circle cx="380" cy="160" r="12" fill="#F97316" fillOpacity="0.2" stroke="#F97316" strokeWidth="2" />
-            <text x="380" y="185" textAnchor="middle" fill="#F97316" fontSize="10" fontFamily="monospace">EGRESS-08</text>
+            {/* Animated Flow Packet Trajectories */}
+            <circle cx="285" cy="157" r="3" fill="#EF4444">
+              <animate attributeName="cx" from="210" to="360" dur="1.5s" repeatCount="indefinite" />
+              <animate attributeName="cy" from="185" to="130" dur="1.5s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="425" cy="105" r="3" fill="#00F0FF">
+              <animate attributeName="cx" from="360" to="490" dur="2s" repeatCount="indefinite" />
+              <animate attributeName="cy" from="130" to="80" dur="2s" repeatCount="indefinite" />
+            </circle>
 
-            {/* Normal Node */}
-            <circle cx="380" cy="40" r="10" fill="#10B981" fillOpacity="0.2" stroke="#10B981" strokeWidth="2" />
-            <text x="380" y="62" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="monospace">MESH-06</text>
+            {/* Render Host Nodes */}
+            {TOPOLOGY_HOSTS.map((node) => {
+              const isSelected = selectedHost?.id === node.id;
+              const isAlert = node.status === 'alert';
+              const isInvestigating = node.status === 'investigating';
+
+              const strokeColor = isAlert ? '#EF4444' : isInvestigating ? '#00F0FF' : '#10B981';
+              const fillColor = isAlert ? 'rgba(239, 68, 68, 0.2)' : isInvestigating ? 'rgba(0, 240, 255, 0.2)' : 'rgba(16, 185, 129, 0.15)';
+
+              return (
+                <g
+                  key={node.id}
+                  className="cursor-pointer transition-transform hover:scale-110"
+                  onClick={() => {
+                    setSelectedHost(node);
+                    if (node.alertId && onSelectNode) onSelectNode(node.alertId);
+                  }}
+                >
+                  {/* Selection Ring */}
+                  {isSelected && (
+                    <circle cx={node.cx} cy={node.cy} r="24" fill="none" stroke="#00F0FF" strokeWidth="1.5" strokeDasharray="3 3" />
+                  )}
+
+                  {/* Node Outer Halo */}
+                  <circle cx={node.cx} cy={node.cy} r="18" fill={fillColor} stroke={strokeColor} strokeWidth={isAlert ? '2.5' : '1.5'} />
+
+                  {/* Pulse Effect for Threat Nodes */}
+                  {isAlert && (
+                    <circle cx={node.cx} cy={node.cy} r="22" fill="none" stroke="#EF4444" strokeWidth="1" opacity="0.6">
+                      <animate attributeName="r" from="18" to="26" dur="1.2s" repeatCount="indefinite" />
+                      <animate attributeName="opacity" from="0.8" to="0" dur="1.2s" repeatCount="indefinite" />
+                    </circle>
+                  )}
+
+                  {/* Inner Core */}
+                  <circle cx={node.cx} cy={node.cy} r="6" fill={strokeColor} />
+
+                  {/* Labels */}
+                  <text x={node.cx} y={node.cy + 30} textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="bold">
+                    {node.name}
+                  </text>
+                  <text x={node.cx} y={node.cy + 42} textAnchor="middle" fill="#94A3B8" fontSize="8" fontFamily="monospace">
+                    {node.ip}
+                  </text>
+                </g>
+              );
+            })}
           </svg>
         </div>
 
-        <div className="flex items-center justify-between text-[10px] text-slate-500 pt-2 border-t border-slate-800/80">
-          <span>Click flagged node (AUTH-NODE-04) to inspect alert detail</span>
-          <span>Status: 2D Schematic Synchronized</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (sceneType === 'traffic') {
-    return (
-      <div className="w-full h-full p-4 flex flex-col justify-between font-mono text-xs">
-        <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
-          <span>2D Flow Distribution (<span className="text-amber-400">&lt;1% True Attack Proportion</span>)</span>
-          <span>Sample: 1,000 illustrative flows</span>
-        </div>
-
-        <div className="my-6 grid grid-cols-12 gap-1 p-3 bg-slate-950 rounded border border-slate-800">
-          {Array.from({ length: 96 }).map((_, i) => (
-            <div
-              key={i}
-              className={`h-3 rounded-xs ${
-                i === 42 || i === 87 
-                  ? 'bg-red-500 shadow-sm animate-pulse' 
-                  : 'bg-slate-700/60'
-              }`}
-              title={i === 42 || i === 87 ? 'Rare Intrusive Attack Flow (<1%)' : 'Normal Benign Operational Flow (~99%)'}
-            />
-          ))}
-        </div>
-
-        <div className="flex justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-slate-700 inline-block" />
-            Normal Flows (~99%)
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block" />
-            Target Zero-Day / Rare Class (&lt;1%)
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  if (sceneType === 'drift') {
-    return (
-      <div className="w-full h-full p-4 flex flex-col justify-between font-mono text-xs">
-        <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
-          <span>2D Statistical Feature Drift (KS-Test Divergence)</span>
-          <span className="text-amber-400">Trigger Threshold Tripped</span>
-        </div>
-
-        <div className="my-6 space-y-3">
-          <div>
-            <div className="flex justify-between text-[11px] text-slate-300 mb-1">
-              <span>Baseline Feature Distribution (Reference)</span>
-              <span className="text-emerald-400">p = 0.82 (Nominal)</span>
+        {/* Selected Node Telemetry Card */}
+        {selectedHost && (
+          <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between text-xs">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-lg ${selectedHost.status === 'alert' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 'bg-slate-800 text-slate-300'}`}>
+                <Server className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-white">{selectedHost.name}</span>
+                  <span className="font-mono text-slate-400 text-[11px]">{selectedHost.ip}</span>
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                    selectedHost.status === 'alert' ? 'bg-rose-950/60 text-rose-400 border border-rose-500/30' : 'bg-slate-800 text-slate-300'
+                  }`}>
+                    Risk: {selectedHost.riskScore}/100
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
+                  Zone: {selectedHost.zone} · Open Ports: {selectedHost.openPorts.join(', ')}
+                </div>
+              </div>
             </div>
-            <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-              <div className="w-[45%] h-full bg-sky-500/80 rounded-full" />
-            </div>
+
+            {selectedHost.alertId && (
+              <button
+                onClick={() => onSelectNode && onSelectNode(selectedHost.alertId!)}
+                className="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-semibold flex items-center gap-1.5 transition-all"
+              >
+                <span>Inspect Correlated Alert</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
-
-          <div>
-            <div className="flex justify-between text-[11px] text-slate-300 mb-1">
-              <span>Current Production Flow Telemetry</span>
-              <span className="text-amber-400">p = 0.018 (Drift Tripped)</span>
-            </div>
-            <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-              <div className="w-[82%] h-full bg-amber-500/80 rounded-full" />
-            </div>
-          </div>
-        </div>
-
-        <div className="text-[11px] text-slate-400 pt-2 border-t border-slate-800">
-          Automated model retraining trigger event dispatched. Periodic verification cycle active.
-        </div>
+        )}
       </div>
     );
   }
 
-  // Pipeline
+  // Fallback for traffic, drift, pipeline
   return (
-    <div className="w-full h-full p-4 flex flex-col justify-between font-mono text-xs">
-      <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
-        <span>2D Pipeline Progression Overview</span>
-        <span>Stage 1 to 5 + Advisory Decision</span>
+    <div className="w-full h-full p-4 flex flex-col justify-between font-sans text-xs">
+      <div className="flex items-center justify-between text-slate-400 border-b border-slate-800 pb-2">
+        <span>2D Pipeline Flow Diagram</span>
+        <span className="text-cyan-400">Stream Synchronized</span>
       </div>
-
       <div className="my-4 space-y-2">
         {[
-          { stage: '1. Input Data', status: 'DONE', detail: 'CICIDS / PCAP stream' },
-          { stage: '2. Preprocessing', status: 'DONE', detail: 'SMOTE & feature scaling' },
-          { stage: '3. AI Model', status: 'DONE', detail: 'Baseline Random Forest' },
-          { stage: '4. Monitoring', status: 'PLANNED', detail: 'KS drift detector' },
-          { stage: '5. Output', status: 'DONE', detail: 'Azure Sentinel SOC alert' },
-          { stage: '6. SOC Analyst Decision', status: 'ENDPOINT', detail: 'Advisory human triage (no auto-block)' },
-        ].map((item, idx) => (
-          <div key={idx} className="flex items-center justify-between p-2 rounded bg-slate-900 border border-slate-800 text-[11px]">
-            <div>
-              <span className="text-white font-semibold">{item.stage}</span>
-              <span className="text-slate-500 mx-2">·</span>
-              <span className="text-slate-400">{item.detail}</span>
-            </div>
-            <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-              item.status === 'DONE' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
-              item.status === 'ENDPOINT' ? 'bg-sky-950 text-sky-400 border border-sky-800' :
-              'bg-slate-800 text-slate-400 border border-slate-700'
-            }`}>
-              {item.status}
+          { stage: '1. Ingestion', status: 'Active', detail: 'Event-time watermarking · 0 loss' },
+          { stage: '2. Normalization', status: 'Active', detail: '57 behavioral features · 0 identity fields' },
+          { stage: '3. ML Inference', status: 'Active', detail: 'XGBoost calibrated probabilities + Tree SHAP' },
+          { stage: '4. SOC Incident Engine', status: 'Active', detail: 'Graph correlation & advisory alerting' }
+        ].map((s, idx) => (
+          <div key={idx} className="flex items-center justify-between p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
+            <span className="font-semibold text-white">{s.stage}</span>
+            <span className="text-slate-400 text-xs">{s.detail}</span>
+            <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 font-bold">
+              {s.status}
             </span>
           </div>
         ))}
       </div>
-
-      <div className="text-[10px] text-slate-500 pt-2 border-t border-slate-800">
-        Advisory architecture endpoint: SOC analyst decision.
+      <div className="text-[11px] text-slate-500 pt-2 border-t border-slate-800">
+        Advisory Only Invariant enforced across all pipeline stages.
       </div>
     </div>
   );

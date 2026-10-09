@@ -23,32 +23,32 @@ export const Panel: React.FC<PanelProps> = ({
 }) => {
   return (
     <div
-      className={`hud-panel hud-corner rounded-2xl overflow-hidden flex flex-col ${className}`}
+      className={`rounded-2xl border border-slate-800/80 bg-slate-900/40 overflow-hidden flex flex-col shadow-sm ${className}`}
     >
-      {/* High-Tech Cyber Command Header */}
+      {/* Modern Clean Header */}
       {(title || statusLabel || actions) && (
-        <div className={`px-5 py-3.5 border-b border-cyan-500/20 bg-gradient-to-r from-slate-950/90 via-[#070D1F]/90 to-slate-950/90 flex items-center justify-between gap-3 shrink-0 ${headerClassName}`}>
-          <div className="flex items-center gap-3 truncate">
-            {/* Glowing Technical Pulse LED */}
-            <span className="w-2 h-2 rounded-full bg-[#00F0FF] shadow-[0_0_8px_#00F0FF] shrink-0 inline-block animate-pulse" />
+        <div className={`px-5 py-3 border-b border-slate-800/80 bg-slate-900/60 flex items-center justify-between gap-3 shrink-0 ${headerClassName}`}>
+          <div className="flex items-center gap-2.5 truncate">
+            {/* Subtle Pulse Indicator */}
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0 inline-block animate-pulse" />
             
             {title && (
-              <h2 className="text-xs font-mono font-bold tracking-widest text-white uppercase truncate flex items-center gap-2">
+              <h2 className="text-xs font-semibold tracking-wide text-white uppercase truncate flex items-center gap-2">
                 <span>{title}</span>
               </h2>
             )}
             
             {statusLabel && (
-              <span className="text-[10px] font-mono font-bold text-cyan-300 px-2 py-0.5 rounded bg-cyan-950/50 border border-cyan-500/40 tracking-wider shadow-sm">
+              <span className="text-[10px] font-medium text-cyan-300 px-2 py-0.5 rounded-md bg-cyan-950/40 border border-cyan-800/40">
                 {statusLabel}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             {actions}
             {sourceLabel && (
-              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider hidden sm:inline px-2 py-0.5 rounded bg-slate-900/60 border border-slate-800">
+              <span className="text-[10px] font-mono text-slate-400 uppercase hidden sm:inline px-2 py-0.5 rounded bg-slate-800/60 border border-slate-700/60">
                 {sourceLabel}
               </span>
             )}

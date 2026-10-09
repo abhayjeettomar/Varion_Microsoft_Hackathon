@@ -19,7 +19,7 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({ activeView, onSelect
 
   return (
     <nav 
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#030611]/95 border-t border-cyan-500/30 backdrop-blur-2xl flex items-center justify-around p-1.5 font-mono text-xs transition-colors shadow-[0_-4px_20px_rgba(0,0,0,0.8)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#080C14] border-t border-slate-800 flex items-center justify-around p-1.5 font-sans text-xs transition-colors shadow-lg"
       role="tablist"
       aria-label="Mobile navigation"
     >

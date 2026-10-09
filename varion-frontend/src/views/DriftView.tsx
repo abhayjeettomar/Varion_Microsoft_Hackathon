@@ -68,7 +68,7 @@ export const DriftView: React.FC = () => {
   return (
     <div className="space-y-6 font-sans">
       {/* Top Banner: Real-time PSI Drift Monitoring */}
-      <div className="hud-panel hud-corner p-4 rounded-xl flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+      <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 flex flex-wrap items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.2)]">
             <Activity className="w-5 h-5 animate-pulse" />

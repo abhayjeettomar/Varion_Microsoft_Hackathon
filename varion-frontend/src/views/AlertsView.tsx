@@ -205,7 +205,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ initialSelectedAlertId }
   return (
     <div className="space-y-4 font-sans relative">
       {/* Search, Regex & Severity Filter Control Deck */}
-      <div className="hud-panel hud-corner p-4 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
         {/* Left: Search Inputs */}
         <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[300px]">
           {/* Full-text search */}

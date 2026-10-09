@@ -100,53 +100,53 @@ export const MetricsView: React.FC = () => {
       </div>
 
       {/* Summary KPI Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 font-mono">
-        <div className="hud-panel hud-corner p-4 rounded-xl space-y-1">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 font-sans">
+        <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700 transition-all space-y-1">
           <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">PR-AUC</div>
-          <div className="text-2xl font-black text-cyan-400 text-glow-cyan">
+          <div className="text-2xl font-bold text-cyan-400">
             {summary.pr_auc?.toFixed(4) ?? '1.0000'}
           </div>
-          <div className="text-[10px] text-slate-400">Area under PR Curve</div>
+          <div className="text-[11px] text-slate-400">Area under PR Curve</div>
         </div>
 
-        <div className="hud-panel hud-corner p-4 rounded-xl space-y-1">
+        <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700 transition-all space-y-1">
           <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">ROC-AUC</div>
-          <div className="text-2xl font-black text-violet-400">
+          <div className="text-2xl font-bold text-violet-400">
             {summary.roc_auc?.toFixed(4) ?? '1.0000'}
           </div>
-          <div className="text-[10px] text-slate-400">Area under ROC Curve</div>
+          <div className="text-[11px] text-slate-400">Area under ROC Curve</div>
         </div>
 
-        <div className="hud-panel hud-corner p-4 rounded-xl space-y-1">
+        <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700 transition-all space-y-1">
           <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">RECALL (TPR)</div>
-          <div className="text-2xl font-black text-emerald-400">
+          <div className="text-2xl font-bold text-emerald-400">
             {(summary.recall * 100)?.toFixed(2) ?? '100.00'}%
           </div>
-          <div className="text-[10px] text-emerald-400 font-bold">0 Missed (FN=0)</div>
+          <div className="text-[11px] text-emerald-400 font-medium">0 Missed (FN=0)</div>
         </div>
 
-        <div className="hud-panel hud-corner p-4 rounded-xl space-y-1">
+        <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700 transition-all space-y-1">
           <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">FPR @ T=0.03</div>
-          <div className="text-2xl font-black text-white">
+          <div className="text-2xl font-bold text-white">
             {((cm.fp / (cm.tn + cm.fp)) * 100).toFixed(3)}%
           </div>
-          <div className="text-[10px] text-slate-400">1 False in 1,051 Flows</div>
+          <div className="text-[11px] text-slate-400">1 False in 1,051 Flows</div>
         </div>
 
-        <div className="hud-panel hud-corner p-4 rounded-xl space-y-1">
+        <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700 transition-all space-y-1">
           <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">ECE CALIBRATION</div>
-          <div className="text-2xl font-black text-cyan-400">
+          <div className="text-2xl font-bold text-cyan-400">
             {summary.ece?.toFixed(5) ?? '0.00043'}
           </div>
-          <div className="text-[10px] text-slate-400">Expected Calib. Error</div>
+          <div className="text-[11px] text-slate-400">Expected Calib. Error</div>
         </div>
 
-        <div className="hud-panel hud-corner p-4 rounded-xl space-y-1">
+        <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700 transition-all space-y-1">
           <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">SINGLE-ROW LATENCY</div>
-          <div className="text-2xl font-black text-emerald-400">
+          <div className="text-2xl font-bold text-emerald-400">
             {latencyData?.benchmarks?.model_only_single_row?.p50_ms?.toFixed(4) ?? '0.2364'} ms
           </div>
-          <div className="text-[10px] text-slate-400">&lt; 0.5 ms p50 target met</div>
+          <div className="text-[11px] text-slate-400">&lt; 0.5 ms p50 target met</div>
         </div>
       </div>
 
