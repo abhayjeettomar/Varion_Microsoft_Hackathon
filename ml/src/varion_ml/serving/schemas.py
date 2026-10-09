@@ -103,6 +103,8 @@ class HealthResponse(BaseModel):
     model_version: str
     model_loaded: bool
     uptime_seconds: float
+    deep_integrity: str = "verified"
+    artifact_hashes: dict[str, Any] = Field(default_factory=dict)
 
 
 class ReadyResponse(BaseModel):

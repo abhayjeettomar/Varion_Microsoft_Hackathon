@@ -12,6 +12,8 @@ If a field is missing or has the wrong type, FastAPI will automatically reject i
 and return a helpful error message — no extra code needed.
 """
 
+import functools
+import ipaddress
 import uuid
 from datetime import datetime, timezone
 from enum import Enum
@@ -22,6 +24,15 @@ from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Tex
 from sqlalchemy.dialects.postgresql import UUID
 
 from database.db import Base
+
+@functools.lru_cache(maxsize=16384)
+def _is_valid_ip(addr: str) -> bool:
+    try:
+        ipaddress.ip_address(addr)
+        return True
+    except ValueError:
+        return False
+
 
 
 # ---------------------------------------------------------------------------
@@ -150,13 +161,10 @@ class AlertCreate(BaseModel):
     @classmethod
     def validate_ip_format(cls, v: str) -> str:
         """
-        Basic IP address format check.
+        Fast IP address format check with caching.
         Accepts IPv4 (e.g. 192.168.1.1) and IPv6.
         """
-        import ipaddress
-        try:
-            ipaddress.ip_address(v)
-        except ValueError:
+        if not _is_valid_ip(v):
             raise ValueError(f"'{v}' is not a valid IP address.")
         return v
 

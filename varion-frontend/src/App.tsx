@@ -4,6 +4,7 @@ import { BottomTabBar } from './components/layout/BottomTabBar';
 import { AboutDrawer } from './components/layout/AboutDrawer';
 import { AmbientAtmosphere } from './components/common/AmbientAtmosphere';
 import { Loader } from './components/common/Loader';
+import { ScenarioControlBar } from './components/layout/ScenarioControlBar';
 import { OverviewView } from './views/OverviewView';
 import { AlertsView } from './views/AlertsView';
 import { MetricsView } from './views/MetricsView';
@@ -27,16 +28,19 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen ${isDark ? 'dark bg-[#05080D] text-[#F1F5F9]' : 'light bg-slate-100 text-slate-900'} flex flex-col relative overflow-x-hidden selection:bg-sky-500/20 selection:text-sky-600 dark:selection:text-sky-300 transition-colors duration-200`}>
-      {/* 2-second Initial Loader with Skip Button */}
+    <div className="min-h-screen bg-[#030712] text-[#F1F5F9] flex flex-col relative overflow-x-hidden selection:bg-[#00F0FF]/20 selection:text-[#00F0FF] transition-colors duration-200">
+      {/* Cinematic Boot Probe Sequence */}
       {isLoading && (
         <Loader onComplete={() => setIsLoading(false)} />
       )}
 
-      {/* Ambient Drift Atmosphere & Grain Layer */}
+      {/* Micro-scanline overlay */}
+      <div className="fixed inset-0 scanline-overlay pointer-events-none z-40 opacity-40" />
+
+      {/* Ambient Drift Atmosphere */}
       <AmbientAtmosphere />
 
-      {/* Sticky Header with Navigation, Theme Toggle & Problem Statement */}
+      {/* Sticky Cyber Command Header */}
       <Header
         activeView={activeView}
         onSelectView={setActiveView}
@@ -46,6 +50,10 @@ export const App: React.FC = () => {
         theme={theme}
         onToggleTheme={toggleTheme}
       />
+
+      {/* Persistent Lab Replay Control Deck & Advisory Banner */}
+      <ScenarioControlBar />
+
 
       {/* Main Content Workspace */}
       <main className="flex-1 max-w-[1600px] w-full mx-auto p-4 md:p-6 pb-20 md:pb-8 z-10">

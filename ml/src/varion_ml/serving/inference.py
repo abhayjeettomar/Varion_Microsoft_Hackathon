@@ -41,20 +41,29 @@ class InferenceEngine:
 
     def __init__(self, model_version: str = "ids-xgb-1.0.0", base_dir: Path | None = None):
         self.model_version = model_version
-        if base_dir is None:
-            # Locate root / ml
-            if Path("ml/models").exists():
-                self.models_dir = Path("ml/models") / model_version
-                self.configs_dir = Path("ml/configs")
-            elif Path("models").exists():
-                self.models_dir = Path("models") / model_version
-                self.configs_dir = Path("configs")
-            else:
-                self.models_dir = Path("models") / model_version
-                self.configs_dir = Path("configs")
-        else:
+        if base_dir is not None:
             self.models_dir = base_dir / "models" / model_version
             self.configs_dir = base_dir / "configs"
+        else:
+            # Check candidate root directories containing the model_version
+            pkg_ml_dir = Path(__file__).resolve().parents[3]
+            candidates = [
+                Path("ml"),
+                Path("."),
+                pkg_ml_dir,
+                Path("../..") / "ml",
+            ]
+            found = False
+            for cand in candidates:
+                if (cand / "models" / model_version).exists():
+                    self.models_dir = cand / "models" / model_version
+                    self.configs_dir = cand / "configs"
+                    found = True
+                    break
+            if not found:
+                # Fallback default
+                self.models_dir = pkg_ml_dir / "models" / model_version
+                self.configs_dir = pkg_ml_dir / "configs"
 
         self.pipeline: Any = None
         self.calibrator: Any = None
@@ -112,7 +121,7 @@ class InferenceEngine:
         # Identify feature columns
         self.feature_cols = [
             f for f, meta in self.feature_schema.get("fields", {}).items()
-            if meta.get("role") not in ["label", "ignored"]
+            if "label" not in meta.get("role", "").lower() and "ignored" not in meta.get("role", "").lower()
         ]
         if not self.feature_cols:
             # Fallback to preprocessor feature names if available

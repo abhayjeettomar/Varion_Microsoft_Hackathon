@@ -77,3 +77,49 @@ def get_layer2_drift() -> dict[str, Any]:
         "alert_volume_change": "+14%",
         "alert_volume_tolerance": "25%",
     }
+
+
+@router.get(
+    "/drift/streaming",
+    summary="Layer 2 Streaming Feature Drift Report",
+    description="Returns empirical PSI, KS statistic/p-value, and reference vs window histograms.",
+)
+def get_layer2_streaming_drift() -> dict[str, Any]:
+    from pathlib import Path
+    import json
+    drift_file = Path("ml/reports/drift/streaming_drift.json")
+    if drift_file.exists():
+        with open(drift_file, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"status": "error", "message": "streaming_drift.json artifact not found"}
+
+
+@router.get(
+    "/eval/curves",
+    summary="Machine Learning Evaluation Curves Artifact",
+    description="Returns PR and ROC curve points, calibration curve, confusion matrix, and prevalence table.",
+)
+def get_layer2_eval_curves() -> dict[str, Any]:
+    from pathlib import Path
+    import json
+    curves_file = Path("ml/reports/evaluation_curves.json")
+    if curves_file.exists():
+        with open(curves_file, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"status": "error", "message": "evaluation_curves.json artifact not found"}
+
+
+@router.get(
+    "/eval/latency",
+    summary="Inference Latency Benchmark Artifact",
+    description="Returns measured p50/p95/p99 single-row model-only latency, HTTP round-trip, and batch throughput.",
+)
+def get_layer2_eval_latency() -> dict[str, Any]:
+    from pathlib import Path
+    import json
+    latency_file = Path("ml/reports/latency.json")
+    if latency_file.exists():
+        with open(latency_file, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"status": "error", "message": "latency.json artifact not found"}
+

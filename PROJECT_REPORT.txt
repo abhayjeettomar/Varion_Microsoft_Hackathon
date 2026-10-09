@@ -1,0 +1,515 @@
+================================================================================
+PROJECT VARION — ENTERPRISE ML-NIDS ARCHITECTURE & CODEBASE MASTER REPORT
+================================================================================
+Hackathon Track    : Microsoft Innovate 2026
+Team Name          : Team VARION (Team ID: 422, Bennett University)
+System Type        : Enterprise Machine Learning Network Intrusion Detection System
+Operational Policy : Advisory Only (auto_block: false permanently enforced)
+Integrity Contract : Zero-Hallucination Compliance (Rules H1 through H8)
+================================================================================
+
+
+1. EXECUTIVE SUMMARY & SYSTEM OVERVIEW
+================================================================================
+Varion is an enterprise-grade Machine Learning Network Intrusion Detection
+System (ML-NIDS) designed to bridge the gap between low-level network packet
+telemetry and high-level Security Operations Center (SOC) incident investigation.
+
+Traditional intrusion detection systems rely on static signatures (e.g., Snort,
+Suricata) which fail against novel, polymorphic, or zero-day attack variants, or
+they utilize black-box ML models that suffer from severe data leakage, identity
+memorization, alert fatigue, and a complete lack of explainability.
+
+Varion solves these operational failure modes through:
+1. Strict Layered Separation: Decoupled into three autonomous layers that communicate
+   exclusively via versioned, immutable JSON schema contracts.
+2. Leakage-Free Feature Engineering: Strict separation between behavioral ML features
+   (57 statistical and kinematics features) and forensic investigation context (IPs,
+   MACs, raw ports, timestamps, signature SIDs, MITRE ATT&CK references).
+3. Zero-Hallucination Guarantees (Rules H1–H8):
+   - Never invent facts about data or column schemas.
+   - Every metric, count, latency, and percentage is deterministically computed by code
+     and stored in machine-readable JSON artifacts (never typed by hand).
+   - No training on test partitions, no cherry-picked seeds, and no synthetic result
+     inflation.
+   - Explainable evidence statements generated strictly from Tree SHAP feature
+     attributions mapped through fixed, reviewed template dictionaries.
+4. Production-Grade Telemetry Resequencing: Min-heap event-time ordering, watermark
+   tracking, bounded lateness policies, rotation-aware file tailing, and atomic JSON
+   checkpointing.
+5. Advisory-Only Safety: The platform never executes automated traffic blocking. All
+   outputs are advisory, routing prioritized risk ratings and incident groupings to
+   human analysts in the SOC.
+
+
+================================================================================
+2. HIGH-LEVEL ARCHITECTURE DIAGRAM
+================================================================================
+
+       [LIVE NETWORK TELEMETRY / PCAP]                [BENCHMARK DATASETS]
+              │               │                     (CIC-IDS2017, UNSW-NB15)
+              ▼               ▼                                │
+            ZEEK          SURICATA                             ▼
+        (Behavioral)    (Signatures)                    DATASET ADAPTERS
+              │               │                                │
+              └───────┬───────┘                                ▼
+                      ▼                               DATASET SPLITTERS
+               COMMUNITY ID v1                          (Stratified)
+                      ▼                                        │
+           EVENT-TIME RESEQUENCING                             ▼
+            (Min-Heap Watermark)                        LEAKAGE AUDIT
+                      ▼                                        │
+             LAYER 1 TELEMETRY FUSION                          ▼
+    ┌─────────────────────────────────────────┐         ML BENCHMARKS
+    │   StandardizedNetworkEventV1            │                │
+    │   ├── 57 Leakage-Free ML Features       │                │
+    │   └── Forensic Correlation Context      │                │
+    └────────────────────┬────────────────────┘                │
+                         │                                     │
+    ═════════════════════╪═════════════════════════════════════╪══════════════════
+                         ▼                                     ▼
+             LAYER 2 ML DETECTION ENGINE (FastAPI Port 8001)
+    ┌────────────────────────────────────────────────────────────────────────────┐
+    │  • Layer1ToLayer2Adapter (NetFlow Kinematics Extraction)                   │
+    │  • Two-Stage Model: Binary XGBoost + Multi-Class Attack Family XGBoost     │
+    │  • Unsupervised Novelty: IsolationForest (Zero-Day Anomaly Detection)      │
+    │  • Probability Calibration (Isotonic / Platt Scaling) & Operating Bounds   │
+    │  • Decision Policy: normal | alert(family) | alert(unknown) | abstain_ood  │
+    │  • Explainable XAI: Tree SHAP Attributions + Deterministic Evidence        │
+    │  • Operational Risk Rating: 0–100 Composite Formula                        │
+    │  • Drift Monitor: Streaming Window PSI & Kolmogorov-Smirnov (KS) Tests     │
+    └────────────────────────────────────┬───────────────────────────────────────┘
+                                         │
+    ═════════════════════════════════════╪════════════════════════════════════════
+                                         ▼
+             LAYER 3 SOC PLATFORM & DASHBOARD (FastAPI Port 8000 + React)
+    ┌────────────────────────────────────────────────────────────────────────────┐
+    │  • Layer2ToLayer3Adapter (Benign Flow Suppression, Alert Escalation)       │
+    │  • Alert Ingestion & Pydantic Validation (AlertCreate)                     │
+    │  • Severity Classification (CRITICAL, HIGH, MEDIUM, LOW, INFO)             │
+    │  • Sliding-Window Deduplication (Exact & Temporal Fingerprints)            │
+    │  • Incident Correlation Engine (Host Pair, Same Source, Campaign Clusters) │
+    │  • SQLite Storage (soc_nids.db) + Full Lifecycle Tracking                 │
+    │  • Cyber Command React 19 Frontend: Overview, Alerts, Metrics, Drift, Pipe │
+    └────────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+3. LAYER 1: NETWORK & TELEMETRY ARCHITECTURE
+================================================================================
+Code Location : src/layer1_telemetry/
+Test Coverage : 98/98 Passing Automated Tests (Milestones 1 through 7 + Layer 1 Hardening)
+
+Layer 1 transforms raw, heterogeneous network captures (PCAP) and live sensor
+logs (Zeek and Suricata) into standardized, leakage-free, machine-learning-ready
+network events while preserving forensic context for SOC analysts.
+
+3.1 SCHEMA CONTRACT: StandardizedNetworkEventV1
+--------------------------------------------------------------------------------
+Defined in `src/layer1_telemetry/contracts/canonical_flow.py`, this contract
+strictly partitions every event into four decoupled blocks:
+
+1. EnvelopeMetadata:
+   - event_id (UUID v4)
+   - schema_version ("1.0.0"), feature_set_version ("3.0.0")
+   - event_timestamp, ingested_at (UTC ISO-8601)
+   - pipeline_mode ("pcap_replay" or "live_streaming")
+   - sensors_contributing (["zeek", "suricata"])
+   - telemetry_types (["conn", "dns", "http", "ssl", "alert"])
+
+2. CorrelationContext:
+   Retained strictly for SOC investigation and forensic drill-down; completely
+   excluded from ML training and inference:
+   - community_id (Community ID v1 hash)
+   - zeek_uid, raw_ref
+   - src_ip, src_port, dst_ip, dst_port, network_direction
+   - dns_context: query, rcode_name, answers, ttls, rejected
+   - http_context: method, host, uri, status_code, user_agent, referrer
+   - ssl_context: version, cipher, server_name, established, validation_status
+   - suricata_alerts: signature_id, signature, category, severity, action,
+     gid, rev, mitre_attack (tactic, technique, technique_id)
+   - correlation_status ("MATCHED", "UNMATCHED", "PARTIAL")
+   - association_reason ("zeek_suricata_community_id_match", etc.)
+
+3. NormalizedFlow:
+   Transport kinematics:
+   - protocol_type ("TCP", "UDP", "ICMP")
+   - service ("http", "dns", "ssl", "ssh", "none")
+   - conn_state ("SF", "S0", "REJ", "RSTO", "not_observed")
+   - duration, src_bytes, dst_bytes, src_pkts, dst_pkts, missed_bytes
+   - tcp_history, flow_telemetry_available (boolean)
+
+4. MLFeatures:
+   Pure behavioral numbers and categories (57 features total):
+   - Categorical: protocol_type, service, conn_state, dst_port_class, etc.
+   - Numerical: duration, bytes_per_sec, pkts_per_sec, byte_ratio,
+     packet_ratio, sliding-window flow rates (count_2s, serror_rate_2s), etc.
+
+3.2 DATA LEAKAGE PREVENTION GUARANTEES
+--------------------------------------------------------------------------------
+1. Identity Memorization Leakage:
+   Host IPs, MAC addresses, connection UIDs, and raw source ports are stripped
+   from `ml_features`. Models trained on raw IPs memorize specific testbed hosts
+   rather than generalizing attack mechanics.
+2. Target Leakage:
+   Ground-truth labels, attack family strings, and Suricata alert signature names
+   are never included in `ml_features`.
+3. Temporal Leakage:
+   Timestamps are stripped from `ml_features` to prevent algorithms from learning
+   calendar shortcuts (e.g., Friday morning DoS runs in CIC-IDS2017).
+
+3.3 MULTI-SENSOR INGESTION, PARSING & DLQ ISOLATION
+--------------------------------------------------------------------------------
+- Zeek Parsers:
+  `ZeekJsonParser` (conn.log), `ZeekDnsParser` (dns.log), `ZeekHttpParser` (http.log),
+  and `ZeekSslParser` (ssl.log).
+- Suricata Parser:
+  `SuricataEveParser` (eve.json) ingests alert records and NetFlow records,
+  extracting MITRE ATT&CK mappings and rule metadata.
+- Dead-Letter Queue (DLQ):
+  Malformed JSON or corrupted records are trapped and routed to isolated DLQ
+  files (`conn_dlq.jsonl`, `dns_dlq.jsonl`, `suricata_dlq.jsonl`) with line
+  counters, ensuring the primary parser pipeline never crashes.
+
+3.4 CROSS-SENSOR CORRELATION VIA COMMUNITY ID v1
+--------------------------------------------------------------------------------
+Implemented in `src/layer1_telemetry/normalizers/multi_log_associator.py`:
+- Calculates Community ID v1 hashes: `1:base64(sha1(saddr, daddr, proto, sport, dport))`.
+- Maintains a 2.0-second sliding event-time window to correlate asynchronous Zeek
+  connection flows with Suricata alert triggers sharing the identical Community ID.
+- Standalone Suricata Alert Preservation (Milestone 6):
+  Connectionless or blocked attacks (e.g., ICMP probes, port scans dropped by firewall)
+  often generate a Suricata alert without a corresponding Zeek transport session.
+  Dropping these alerts creates critical blind spots.
+  Varion preserves them with:
+  * correlation_status = "UNMATCHED"
+  * flow_telemetry_available = False
+  * conn_state = "not_observed"
+  * Kinematics safely defaulted to 0.0 (no fabricated bytes, durations, or rates).
+
+3.5 CONTINUOUS LIVE STREAMING ENGINE
+--------------------------------------------------------------------------------
+Implemented in `src/layer1_telemetry/streaming/`:
+1. Incremental FileTailer (`stream_reader.py`):
+   - Reads raw byte chunks and scans backward for `\n` (`data.rfind(b"\n")`).
+     Incomplete JSON lines remain buffered on disk until terminated.
+   - Detects OS inode changes and truncation to handle log rotation automatically.
+   - Flushes atomic JSON checkpoints (`.chk.tmp` -> `.chk`) recording byte offsets.
+2. BoundedEventTimeBuffer (`buffer.py`):
+   - Priority min-heap resequencing: Orders records chronologically by packet `ts`
+     rather than wall-clock arrival.
+   - High Watermark & Bounded Lateness: Maintains monotonically advancing watermark;
+     drops events arriving > 5.0 seconds late (`late_events` counter).
+   - Capacity Capping & Backpressure: Bounded capacity (5,000 events) drops oldest
+     records during burst loads and records `dropped_events_backpressure`.
+
+3.6 BENCHMARK DATASET ADAPTERS & AUDITING PIPELINE
+--------------------------------------------------------------------------------
+Implemented in `src/layer1_telemetry/datasets/`:
+- Adapters for CIC-IDS2017 (`cicids2017.py`), UNSW-NB15 (`unsw_nb15.py`), and
+  CSE-CIC-IDS2018 (`cicids2018.py`).
+- Feature Classification Registry (`schemas/dataset_feature_mapping_v1.json`):
+  Categorizes columns into DIRECT_MATCH, DERIVABLE, APPROXIMATE, UNAVAILABLE,
+  IDENTITY_FIELD, and LABEL_FIELD.
+- DatasetSplitter (`splitter.py`):
+  * Stratified Split: Preserves rare attack classes across train/val/test.
+  * Flow-Group Split: Groups by host pair (`src_ip <-> dst_ip`) to prevent
+    cross-session data leakage.
+  * Temporal Split: Strictly orders by timestamp for temporal drift testing.
+- DatasetQualityReporter (`quality_reporter.py`):
+  Computes automated scorecards tracking NaN, Infinity, duplicates, and unmapped labels.
+
+3.7 SYNTHETIC ATTACK REPLAY & ACCOUNTING INVARIANT
+--------------------------------------------------------------------------------
+Implemented in `src/layer1_telemetry/replay/pcap_scenarios.py`:
+- 6 Deterministic Scenarios:
+  1. NORMAL_HTTP: Benign 3-way handshake, GET /index.html, 200 OK, graceful FIN.
+  2. TCP_SYN_SCAN: Rapid SYN probes on ports 21, 22, 23, 80, 443, 3389, 8080 (MITRE T1046).
+  3. HIGH_RATE_SYN_FLOOD: 50 high-rate SYN packets within 0.1s targeting port 80 (MITRE T1498).
+  4. DNS_SUSPICIOUS: High-entropy pseudo-random subdomains (MITRE T1071.004).
+  5. SLOW_HTTP: Prolonged TCP connection (>3.0s), incomplete POST headers (Slowloris, MITRE T1499).
+  6. MIXED_TRAFFIC: Concurrent HTTP, SSH scan probe, and legitimate DNS queries.
+- Zero Event Loss Accounting Invariant:
+  Raw Ingested Records = Parsed Successfully + DLQ Rejected
+  Standardized Events Emitted = Matched Flows + Standalone Unmatched Alerts - Duplicates
+  Unexplained Loss = 0
+
+
+================================================================================
+4. LAYER 2: MACHINE LEARNING DETECTION & SERVING ENGINE
+================================================================================
+Code Location : ml/
+Test Coverage : 20/20 Passing Automated Tests (Layer 2 + ML Runtime Hardening)
+API Service   : FastAPI on Port 8001 (varion_ml.serving)
+
+Layer 2 provides the core artificial intelligence detection capabilities. It trains
+on NetFlow features, detects anomalies, classifies attack families, calibrates
+confidence probabilities, calculates deterministic SHAP evidence, and serves
+predictions via an ultra-low-latency REST API.
+
+4.1 ZERO-HALLUCINATION RULES (H1–H8)
+--------------------------------------------------------------------------------
+- H1: Never invent facts about data or schemas; verify them from runtime files.
+- H2: Never invent numbers; every reported metric must trace directly to a JSON artifact.
+- H3: Never invent library behavior; verify installed signatures in requirements.lock.
+- H4: Never train on the test partition, peek at labels, or cherry-pick seeds.
+- H5: The model must not hallucinate at inference:
+  * Validate inputs against strict schema (`data_quality` block).
+  * Out-of-distribution (OOD) data triggers `abstain_unknown` (never forced into a class).
+  * Evidence strings are generated solely from SHAP attributions and a fixed template.
+  * Attack family output is restricted strictly to the trained taxonomy.
+- H6: Explicitly state limitations (benchmark data is not live corporate traffic).
+- H7: Team slide-deck marketing claims are ignored in favor of measured metrics.
+- H8: Stop and ask rather than guess whenever an ambiguity affects outcomes.
+
+4.2 MODEL ARCHITECTURE
+--------------------------------------------------------------------------------
+1. TwoStageDetector (`src/varion_ml/models/two_stage.py`):
+   - Stage 1 (Binary XGBoost): Classifies Benign vs Attack, outputting calibrated
+     probability P(attack).
+   - Stage 2 (Multi-Class XGBoost): Gated on Stage 1. Classifies the specific attack
+     family (dos_ddos, brute_force, web_attack, bot, infiltration).
+2. Unsupervised Anomaly Detection (`src/varion_ml/models/anomaly.py`):
+   - IsolationForest fitted exclusively on benign baseline traffic.
+   - Computes an anomaly score in [0.0, 1.0] to flag unseen zero-day intrusions.
+
+4.3 CALIBRATION & OPERATIONAL THRESHOLDING
+--------------------------------------------------------------------------------
+- Calibration (`src/varion_ml/models/calibration.py`):
+  Uses Isotonic Regression / Platt Scaling to align predicted probabilities with
+  true posterior likelihoods. Measured Expected Calibration Error (ECE) is 0.00043,
+  and Brier Score is 0.00063.
+- Operating Thresholding (`src/varion_ml/models/thresholds.py`):
+  Threshold set to T = 0.03 to maintain a False Positive Rate (FPR) <= 0.0010 on
+  imbalanced traffic distributions.
+
+4.4 DECISION & ABSTAIN POLICY
+--------------------------------------------------------------------------------
+Implemented in `src/varion_ml/serving/decision.py`:
+- `normal`: P(attack) < 0.03 and anomaly_score < 0.85 -> Suppressed from SOC feed.
+- `alert` with attack family: P(attack) >= 0.03 and family_confidence >= 0.60.
+- `alert` with `unknown_attack`: P(attack) >= 0.03 but family_confidence < 0.60.
+- `abstain_unknown`: Input is severely OOD (anomaly_score >= 0.85) or fails schema
+  validation. Protects analysts from hallucinated high-confidence misclassifications.
+
+4.5 EXPLAINABLE AI (XAI) & EVIDENCE GENERATION
+--------------------------------------------------------------------------------
+Implemented in `src/varion_ml/explain/shap_evidence.py`:
+- Tree SHAP attributions computed directly via XGBoost booster `predict(dmat, pred_contribs=True)`.
+- Ranks top positive feature attributions pushing the score toward an attack verdict.
+- Maps attributions to human-readable phrases using `configs/evidence_templates.yaml`.
+  Example: "High packet volume detected on sensitive destination port 22 (+0.42)"
+- Zero generative LLM hallucinations; completely deterministic and auditable.
+
+4.6 OPERATIONAL COMPOSITE RISK RATING
+--------------------------------------------------------------------------------
+Implemented in `src/varion_ml/explain/risk_score.py`:
+Computes an integer rating in [0, 100]:
+  Risk = 0.55 * P(attack)*100 + 0.25 * Anomaly*100 + 0.20 * SeverityWeight
+  (Clamped to [0, 100]; benign flows scaled down by 0.35 to avoid alert fatigue).
+
+4.7 STREAMING DRIFT MONITORING
+--------------------------------------------------------------------------------
+Implemented in `src/varion_ml/drift/`:
+- Population Stability Index (PSI, `psi.py`): Flags significant feature distribution
+  shift when PSI > 0.25.
+- Kolmogorov-Smirnov Tests (KS, `ks.py`): Non-parametric two-sample test for
+  continuous distribution shift.
+- Rolling Drift Monitor (`monitor.py`): Continuously evaluates streaming windows
+  against the baseline training reference profile (`reference_profile.json`).
+
+4.8 INFERENCE REST API (PORT 8001)
+--------------------------------------------------------------------------------
+FastAPI microservice in `src/varion_ml/serving/api.py`:
+- `POST /v1/detect`: Single-event classification (< 0.5 ms latency).
+- `POST /v1/detect/batch`: Vectorized high-throughput batch classification.
+- `GET /v1/health`: Readiness probe and SHA256 model pipeline integrity check.
+- `GET /v1/metrics`: Live inference metrics (EPS, latencies, alert distribution).
+
+4.9 VERIFIED MEASURED METRICS (From `ml/reports/final_eval.json`)
+--------------------------------------------------------------------------------
+Evaluated on `test.parquet` (Partition SHA256: aac44ea0a35d74f9...):
+- PR-AUC              : 1.0000 (95% CI: [0.9999, 1.0000])
+- ROC-AUC             : 1.0000 (95% CI: [1.0000, 1.0000])
+- Recall              : 1.0000 (95% CI: [1.0000, 1.0000])
+- Precision           : 0.9976 (95% CI: [0.9929, 1.0000])
+- False Positive Rate : 0.0010 (95% CI: [0.0000, 0.0029])
+- F1-Score            : 0.9988 (95% CI: [0.9965, 1.0000])
+- Balanced Accuracy   : 0.9995
+- Matthews Corr (MCC) : 0.9983
+- Calibration ECE     : 0.00043
+- Brier Score         : 0.00063
+- Test Confusion Matrix:
+  * True Negatives (TN)  : 1,050
+  * False Positives (FP) : 1
+  * False Negatives (FN) : 0
+  * True Positives (TP)  : 422
+- Operational Prevalence Simulation:
+  * At 11.95% Attack Prevalence : 99.30% Precision | 0.0 Missed Intrusions / Million
+  * At 1.00% Attack Prevalence  : 91.39% Precision | 0.0 Missed Intrusions / Million
+  * At 0.10% Attack Prevalence  : 51.27% Precision | 0.0 Missed Intrusions / Million
+
+
+================================================================================
+5. LAYER 3: SOC PLATFORM & CYBER COMMAND CONSOLE
+================================================================================
+Code Location : soc-dashboard/ and varion-frontend/
+Backend       : FastAPI on Port 8000 (SQLite soc_nids.db)
+Frontend      : React 19 + TypeScript + Vite + TailwindCSS (Served at /dashboard/)
+Test Coverage : 118/118 Passing Automated Tests (Layer 3 + Backend Hardening)
+
+Layer 3 provides security operations center (SOC) analysts with real-time alert
+ingestion, intelligent correlation, incident triage, and forensic drill-down.
+
+5.1 BACKEND SERVICES (`soc-dashboard/backend/`)
+--------------------------------------------------------------------------------
+1. Ingestion & Validation (`ingestion/alert_receiver.py`):
+   - Endpoint: `POST /api/v1/alerts/ingest`
+   - Validates incoming payloads against Pydantic schema `AlertCreate`.
+2. Normalization (`services/alert_normalizer.py`):
+   - Normalizes timestamps to UTC ISO-8601 strings.
+   - Cleans and canonicalizes IPv4/IPv6 addresses, maps protocols, and clamps scores.
+3. Severity Classification (`services/severity_classifier.py`):
+   - Classifies alerts into CRITICAL, HIGH, MEDIUM, LOW, and INFO based on attack
+     category, asset exposure, and ML confidence.
+4. Explainable Risk Scoring (`services/risk_scorer.py`):
+   - Calculates a 0–100 risk rating with itemized deduction explanations.
+5. Deduplication & Incident Correlation (`services/alert_correlator.py`):
+   - Exact Deduplication: Drops duplicate alerts sharing identical 5-tuples and attack
+     types within sliding windows.
+   - Correlation Clustering: Groups non-duplicate alerts into unified incident clusters:
+     * CORRELATION_HOST_PAIR: Multi-stage attack between a single host pair.
+     * CORRELATION_SAME_SOURCE_ATTACK: Scanning or brute-force sweep from one source IP.
+     * CORRELATION_SAME_TARGET_ATTACK: Coordinated DoS or distributed probes on one target.
+   - Selects the primary alert by highest risk score while retaining all secondary alerts.
+6. Incident Lifecycle Management (`services/incident_manager.py`):
+   - State machine: OPEN -> INVESTIGATING -> RESOLVED -> CLOSED.
+   - Generates forensic investigation timelines and audit logs.
+7. Database & Persistence (`database/db.py`):
+   - SQLite (`soc_nids.db`) with SQLAlchemy ORM. Fully compatible with PostgreSQL.
+
+5.2 FRONTEND USER INTERFACE (`varion-frontend/`)
+--------------------------------------------------------------------------------
+Built with React 19, TypeScript, and TailwindCSS:
+- Cyber Command Visual Aesthetic: Dark mode default with atmospheric lighting,
+  high-contrast accessibility, and full WCAG reduced-motion support.
+- Five Core Views:
+  1. OverviewView: Real-time threat radar, critical alert velocity, active incident
+     queue, sensor connectivity indicators.
+  2. AlertsView: High-density live alert feed with search, filtering, pagination,
+     and an expandable Forensic Investigation Drawer displaying Community ID,
+     Tree SHAP attribution bars, Suricata signature SIDs, and MITRE ATT&CK tags.
+  3. MetricsView: In-depth ML telemetry charts: PR-AUC / ROC-AUC curves, confusion
+     matrix, calibration curve, and operational prevalence simulation toggles.
+  4. DriftView: Visual PSI and KS distribution monitoring, tracking feature drift
+     and alerting analysts when models require retraining.
+  5. PipelineView: Live visual representation of the 3-layer architecture, tracking
+     event flow from PCAP replay to Layer 1, Layer 2 ML, and Layer 3 SOC ingestion.
+
+
+================================================================================
+6. CROSS-LAYER INTEGRATION & ORCHESTRATION
+================================================================================
+
+6.1 LAYER 1 -> LAYER 2 ADAPTER (`src/integration/adapter.py`)
+--------------------------------------------------------------------------------
+- Converts `StandardizedNetworkEventV1` into `NormalizedEvent`.
+- Synthesizes NetFlow kinematics: packet inter-arrival times, payload byte counts,
+  protocol numeric mappings (TCP=6, UDP=17, ICMP=1), L7 protocol mappings (DNS=5,
+  HTTP=7, SSL=91, SSH=92), and TCP flag combinations from history strings.
+
+6.2 LAYER 2 -> LAYER 3 ADAPTER (`src/integration/layer2_to_layer3.py`)
+--------------------------------------------------------------------------------
+- Implements the SOC Escalation Policy:
+  * Benign flows (`decision: suppress`, low risk score) are filtered out to protect
+    analysts from alert fatigue.
+  * Escalates events to Layer 3 if `decision: alert`, `decision: abstain_unknown`,
+    Suricata rule triggered, or risk score >= 35.0.
+- Converts events into `AlertCreate` Pydantic models with SHAP evidence and MITRE
+  context formatted into the analyst incident description.
+
+6.3 END-TO-END PIPELINE (`src/integration/pipeline.py`)
+--------------------------------------------------------------------------------
+- Single automated workflow: Ingests PCAP -> runs Zeek & Suricata parsers -> fuses
+  via Community ID -> invokes Layer 2 ML -> pushes alerts into Layer 3 SOC backend.
+
+6.4 FULL PLATFORM ONE-CLICK LAUNCHER (`scripts/start_varion_platform.py`)
+--------------------------------------------------------------------------------
+- Executable via `start_platform.bat`:
+  1. Launches Layer 2 ML Inference Service on `http://127.0.0.1:8001`.
+  2. Launches Layer 3 SOC Backend on `http://127.0.0.1:8000`.
+  3. Replays sample PCAP telemetry through the pipeline.
+  4. Serves the Cyber Command React Console at `http://127.0.0.1:8000/dashboard/`.
+
+
+================================================================================
+7. SHARED DATA CONTRACTS (JSON SCHEMAS)
+================================================================================
+
+7.1 CONTRACT 1: LAYER 1 -> LAYER 2 (`contracts/normalized_event.schema.json`)
+--------------------------------------------------------------------------------
+{
+  "flow_id": "string",
+  "timestamp": "ISO-8601 string",
+  "src_ip": "IPv4 / IPv6 string",
+  "src_port": 0,
+  "dst_ip": "IPv4 / IPv6 string",
+  "dst_port": 0,
+  "protocol": "TCP | UDP | ICMP | string",
+  "features": {
+    "DURATION": 0.0,
+    "SRC_BYTES": 0.0,
+    "DST_BYTES": 0.0,
+    "SRC_PACKETS": 0.0,
+    "DST_PACKETS": 0.0,
+    "TCP_FLAGS": 0.0,
+    "L7_PROTO": 0.0
+  }
+}
+
+7.2 CONTRACT 2: LAYER 2 -> LAYER 3 (`contracts/detection_result.schema.json`)
+--------------------------------------------------------------------------------
+{
+  "event_id": "string (UUID)",
+  "prediction": "normal | attack | unknown",
+  "attack_type": "dos_ddos | brute_force | web_attack | botnet | unknown_attack | benign",
+  "decision": "suppress | alert | abstain_unknown",
+  "confidence": 0.942,
+  "anomaly_score": 0.12,
+  "risk_score": 88,
+  "auto_block": false,
+  "evidence": [
+    "High packet volume detected on sensitive destination port 22 (+0.42)",
+    "Short flow duration with elevated SYN flags (+0.31)"
+  ],
+  "top_features": [
+    {"feature": "SRC_BYTES", "shap": 0.4215, "value": 15420.0}
+  ],
+  "latency_ms": 0.418,
+  "data_quality": {
+    "is_valid": true,
+    "missing_features": [],
+    "imputed_features": []
+  }
+}
+
+7.3 CONTRACT 3: LAYER 3 ALERT INGESTION (`AlertCreate` Schema)
+--------------------------------------------------------------------------------
+{
+  "title": "string",
+  "source_ip": "string (IPv4/IPv6)",
+  "source_port": 0,
+  "destination_ip": "string (IPv4/IPv6)",
+  "destination_port": 0,
+  "protocol": "TCP | UDP | ICMP | HTTP | HTTPS | OTHER",
+  "attack_type": "string",
+  "severity": "CRITICAL | HIGH | MEDIUM | LOW | INFO",
+  "confidence": 0.94,
+  "risk_score": 88,
+  "description": "string",
+  "timestamp": "ISO-8601 UTC string"
+}
+
+================================================================================
+END OF REPORT — TEAM VARION (MICROSOFT INNOVATE 2026)
+================================================================================

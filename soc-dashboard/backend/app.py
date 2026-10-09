@@ -31,6 +31,9 @@ from incidents.incident_router import router as incident_router
 from dashboard.dashboard_router import router as dashboard_router
 from system.system_router import router as system_router
 from system.layer2_router import router as layer2_router
+from system.websocket_router import router as websocket_router
+from system.pipeline_router import router as pipeline_router
+from services.websocket_manager import ws_manager
 from services.system_health_service import check_database_connectivity
 
 
@@ -43,8 +46,10 @@ async def lifespan(app: FastAPI):
     """Called once when the server starts. Creates DB tables if missing."""
     print("[SOC] Starting up — initializing database tables...")
     init_db()
+    await ws_manager.start()
     print("[SOC] Server is ready.")
     yield  # server is now running and handling requests
+    await ws_manager.stop()
     print("[SOC] Shutting down.")
 
 
@@ -89,6 +94,8 @@ app.include_router(incident_router)
 app.include_router(dashboard_router)
 app.include_router(system_router)
 app.include_router(layer2_router)
+app.include_router(websocket_router)
+app.include_router(pipeline_router)
 
 
 # Mount frontend static files if directory exists (prefer varion-frontend built React bundle in dist/)

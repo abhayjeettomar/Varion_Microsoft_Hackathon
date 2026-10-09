@@ -58,6 +58,10 @@ class DecisionPolicy:
                 best_family = "generic"
                 family_conf = 0.5
 
+            # Map 'bot' taxonomy label to 'botnet' contract value (Section 3 Decision)
+            if best_family.lower() == "bot":
+                best_family = "botnet"
+
             if family_conf >= self.min_family_confidence:
                 return {
                     "prediction": "attack",

@@ -16,20 +16,38 @@
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
     letter-spacing: -0.01em;
     overflow-x: hidden;
+    background-color: #030712;
+    color: #F1F5F9;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   /* Focus ring for accessibility */
   :focus-visible {
-    outline: 2px solid #0EA5E9;
+    outline: 2px solid #00F0FF;
     outline-offset: 2px;
   }
 }
+
+/* Micro-scanline overlay */
+.scanline-overlay {
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  ), linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.03),
+    rgba(0, 255, 0, 0.01),
+    rgba(0, 0, 255, 0.03)
+  );
+  background-size: 100% 3px, 6px 100%;
+  pointer-events: none;
+}
+
 
 /* Atmospheric drift keyframes (60s loop) */
 @keyframes atmosphereDrift {

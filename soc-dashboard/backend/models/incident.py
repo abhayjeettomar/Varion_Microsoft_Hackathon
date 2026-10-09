@@ -37,6 +37,8 @@ class IncidentStatus(str, Enum):
     OPEN          = "OPEN"
     INVESTIGATING = "INVESTIGATING"
     RESOLVED      = "RESOLVED"
+    CLOSED        = "CLOSED"
+
 
 
 class IncidentVerdict(str, Enum):

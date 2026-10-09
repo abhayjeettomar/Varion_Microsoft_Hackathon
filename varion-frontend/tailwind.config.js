@@ -9,38 +9,47 @@ export default {
     extend: {
       colors: {
         varion: {
-          bg: '#05080D',
-          bgSurface: '#0B1524',
-          panel: '#12181F',
-          panelElevated: '#1A222D',
+          bg: '#030712',
+          bgSurface: '#080D1A',
+          panel: 'rgba(8, 13, 26, 0.85)',
+          panelElevated: 'rgba(15, 23, 42, 0.90)',
           border: '#1E293B',
-          borderSubtle: '#162232',
-          borderActive: '#0EA5E9',
-          accent: '#0EA5E9',
-          accentCyan: '#06B6D4',
+          borderSubtle: '#0F172A',
+          borderActive: '#00F0FF',
+          // Core Design Palette
+          cyan: '#00F0FF',
+          violet: '#8B5CF6',
+          amber: '#F59E0B',
+          crimson: '#EF4444',
+          emerald: '#10B981',
+          accent: '#00F0FF',
+          accentCyan: '#00F0FF',
           textMuted: '#64748B',
           textSecondary: '#94A3B8',
           textPrimary: '#F1F5F9',
-          // Severity colors
+          // Severity
           critical: '#EF4444',
-          high: '#F97316',
-          warning: '#EAB308',
+          high: '#F59E0B',
+          warning: '#F59E0B',
           nominal: '#10B981',
-          info: '#0284C7'
+          info: '#00F0FF',
         }
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        mono: ['"JetBrains Mono"', '"Cascadia Code"', 'monospace'],
+        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
       },
       borderRadius: {
         'panel': '8px',
         'panel-sm': '6px',
-        'panel-lg': '10px'
+        'panel-lg': '12px'
       },
       boxShadow: {
-        'panel': '0 4px 20px -2px rgba(0, 0, 0, 0.65)',
-        'accent-focus': '0 0 0 2px #0EA5E9',
+        'panel': '0 4px 24px -2px rgba(0, 0, 0, 0.75)',
+        'accent-focus': '0 0 0 2px #00F0FF',
+        'glow-cyan': '0 0 20px rgba(0, 240, 255, 0.35)',
+        'glow-violet': '0 0 20px rgba(139, 92, 246, 0.35)',
+        'glow-crimson': '0 0 20px rgba(239, 68, 68, 0.35)',
       }
     },
   },

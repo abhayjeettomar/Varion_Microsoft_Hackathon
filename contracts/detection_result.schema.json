@@ -116,7 +116,7 @@
     },
     "auto_block": {
       "type": "boolean",
-      "enum": [false],
+      "const": false,
       "description": "Always false; product is advisory only with no automated blocking path"
     }
   },

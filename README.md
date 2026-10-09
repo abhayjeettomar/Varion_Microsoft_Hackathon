@@ -1,4 +1,39 @@
-# Varion Microsoft Hackathon: Enterprise ML-NIDS
+# Project VARION: Enterprise ML-NIDS & Cyber Command Platform
+**Microsoft Innovate 2026 Hackathon | Team VARION (Team ID: 422, Bennett University)**
+
+---
+
+## ⚡ Quick Start: One-Command Enterprise Launch
+
+Launch the entire 3-layer platform (Layer 1 Telemetry, Layer 2 ML Engine, Layer 3 SOC Console, and React 19 Frontend) with a single command:
+
+```cmd
+run_varion_enterprise.bat
+```
+
+Or via Python:
+```bash
+python scripts/run_varion_enterprise.py
+```
+
+### Access Endpoints:
+- **Cyber Command SOC Console:** [http://127.0.0.1:8000/dashboard/](http://127.0.0.1:8000/dashboard/)
+- **SOC REST API Swagger UI:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- **Layer 2 ML Inference Engine Docs:** [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs)
+- **Pipeline Stages & Zero-Loss Ledger:** [http://127.0.0.1:8000/api/v1/pipeline/stages](http://127.0.0.1:8000/api/v1/pipeline/stages)
+
+### Enforced Invariants (Verified in CI):
+1. **Advisory Only:** `auto_block` is permanently `False` (`Literal[False]`, `const: false`). Zero automated packet dropping or traffic disruption.
+2. **Zero-Hallucination (Rules H1–H8):** All metrics load from machine-readable JSON/Parquet artifacts. Zero mock values.
+3. **Leakage-Free Separation:** 40 behavioral features with zero identity (IP, MAC, UID, timestamp) fields in model matrices.
+4. **Zero-Loss Accounting:** Ingested = Parsed + DLQ; Standardized Emitted = Matched + Standalone Unmatched - Dups; Unexplained Loss = 0.
+
+Run the automated CI check suite:
+```bash
+python scripts/ci_check_invariants.py
+```
+
+---
 
 ## Layer 1: Network & Telemetry Architecture
 

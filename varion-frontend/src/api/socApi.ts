@@ -177,7 +177,6 @@ export async function fetchLayer2Metrics(): Promise<Layer2Metrics | null> {
 
 export async function updateAlertStatus(alertId: string, status: string): Promise<boolean> {
   try {
-    // If it's a full UUID or synthetic ID
     const res = await fetch(`${API_BASE}/alerts/${alertId}/status?status=${encodeURIComponent(status)}`, {
       method: 'PATCH'
     });
@@ -186,3 +185,119 @@ export async function updateAlertStatus(alertId: string, status: string): Promis
     return false;
   }
 }
+
+export interface IncidentItem {
+  incident_id: string;
+  title: string;
+  description: string;
+  status: 'OPEN' | 'INVESTIGATING' | 'RESOLVED' | 'CLOSED';
+  severity: string;
+  risk_score: number;
+  alert_count: number;
+  created_at: string;
+  updated_at: string;
+  verdict?: string | null;
+  assigned_to?: string | null;
+  alerts?: BackendAlert[];
+  audit_trail?: Array<{ action: string; analyst_name: string; details: string; created_at: string }>;
+}
+
+export async function fetchRawAlerts(limit: number = 200, search?: string): Promise<BackendAlert[]> {
+  try {
+    let url = `${API_BASE}/alerts/?limit=${limit}`;
+    if (search) url += `&search=${encodeURIComponent(search)}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.warn('[Varion] Could not fetch raw alerts:', err);
+    return [];
+  }
+}
+
+export async function fetchIncidents(): Promise<IncidentItem[]> {
+  try {
+    const res = await fetch(`${API_BASE}/incidents/`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.warn('[Varion] Could not fetch incidents:', err);
+    return [];
+  }
+}
+
+export async function updateIncidentStatus(
+  incidentId: string,
+  newStatus: string,
+  analystName: string = 'SOC Lead'
+): Promise<IncidentItem | null> {
+  try {
+    const res = await fetch(`${API_BASE}/incidents/${incidentId}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus, analyst_name: analystName }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.error('[Varion] Could not update incident status:', err);
+    return null;
+  }
+}
+
+export async function fetchPipelineStages(): Promise<any | null> {
+  try {
+    const res = await fetch(`${API_BASE}/pipeline/stages`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.warn('[Varion] Could not fetch pipeline stages:', err);
+    return null;
+  }
+}
+
+export async function fetchEvalCurves(): Promise<any | null> {
+  try {
+    const res = await fetch(`${API_BASE}/layer2/eval/curves`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    // Try port 8001 fallback if running
+    try {
+      const res2 = await fetch('/v1/eval/curves', { cache: 'no-store' });
+      if (res2.ok) return await res2.json();
+    } catch {}
+    return null;
+  }
+}
+
+export async function fetchEvalLatency(): Promise<any | null> {
+  try {
+    const res = await fetch(`${API_BASE}/layer2/eval/latency`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    try {
+      const res2 = await fetch('/v1/eval/latency', { cache: 'no-store' });
+      if (res2.ok) return await res2.json();
+    } catch {}
+    return null;
+  }
+}
+
+export async function fetchStreamingDrift(): Promise<any | null> {
+  try {
+    const res = await fetch(`${API_BASE}/layer2/drift/streaming`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    try {
+      const res2 = await fetch('/v1/drift/streaming', { cache: 'no-store' });
+      if (res2.ok) return await res2.json();
+    } catch {}
+    return null;
+  }
+}
+

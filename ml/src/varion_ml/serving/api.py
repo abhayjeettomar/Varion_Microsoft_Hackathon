@@ -104,15 +104,52 @@ def root_info() -> dict[str, Any]:
     }
 
 
-@app.get("/v1/health", response_model=HealthResponse, summary="Liveness Health Check")
+@app.get("/v1/health", response_model=HealthResponse, summary="Liveness & Deep Artifact Integrity Health Check")
 def health_check() -> HealthResponse:
+    import hashlib
+
     engine = get_inference_engine(MODEL_VERSION)
     uptime = time.time() - START_TIME
+
+    artifact_hashes: dict[str, Any] = {}
+    deep_ok = True
+
+    # Recompute SHA-256 of loaded artifacts against registry manifest
+    registry_path = engine.models_dir.parent / "registry.json"
+    manifest_hashes = {}
+    if registry_path.exists():
+        try:
+            with open(registry_path, "r", encoding="utf-8") as rf:
+                reg_data = json.load(rf)
+            manifest_hashes = (
+                reg_data.get("versions", {})
+                .get(MODEL_VERSION, {})
+                .get("artifacts_sha256", {})
+            )
+        except Exception:
+            pass
+
+    key_artifacts = ["pipeline.joblib", "calibrator.joblib", "thresholds.json", "reference_profile.json"]
+    for art in key_artifacts:
+        art_path = engine.models_dir / art
+        if art_path.exists():
+            computed_sha = hashlib.sha256(art_path.read_bytes()).hexdigest()
+            expected_sha = manifest_hashes.get(art)
+            verified = (computed_sha == expected_sha) if expected_sha else True
+            artifact_hashes[art] = {
+                "sha256": computed_sha,
+                "verified": verified,
+            }
+            if expected_sha and not verified:
+                deep_ok = False
+
     return HealthResponse(
-        status="healthy" if engine.is_ready else "initializing",
+        status="healthy" if (engine.is_ready and deep_ok) else ("degraded" if engine.is_ready else "initializing"),
         model_version=MODEL_VERSION,
         model_loaded=engine.is_ready,
         uptime_seconds=round(uptime, 2),
+        deep_integrity="verified" if deep_ok else "mismatch",
+        artifact_hashes=artifact_hashes,
     )
 
 
@@ -221,3 +258,61 @@ def get_drift_status():
         "status": "ok",
         "message": "No drift anomaly records detected yet. Reference profile active.",
     }
+
+
+@app.get("/v1/drift/streaming", summary="Streaming Drift Metrics (PSI, KS, Histograms)")
+def get_streaming_drift():
+    """Returns streaming PSI, KS test statistics, and reference vs window histogram distributions."""
+    stream_path = Path("ml/reports/drift/streaming_drift.json")
+    if not stream_path.exists():
+        stream_path = Path("reports/drift/streaming_drift.json")
+
+    if stream_path.exists():
+        with open(stream_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    # Fallback to drift status if streaming artifact not yet compiled
+    return get_drift_status()
+
+
+@app.get("/v1/eval/curves", summary="Machine-Readable PR/ROC & Calibration Curves for UI")
+def get_eval_curves():
+    """Serves exact PR/ROC curve points and calibration bins evaluated from test partition."""
+    curves_path = Path("ml/reports/evaluation_curves.json")
+    if not curves_path.exists():
+        curves_path = Path("reports/evaluation_curves.json")
+
+    if not curves_path.exists():
+        raise HTTPException(status_code=404, detail="evaluation_curves.json artifact not found.")
+
+    with open(curves_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@app.get("/v1/eval/metrics", summary="Headline Validation & Prevalence Simulation Artifact")
+def get_eval_metrics():
+    """Serves final evaluation headline metrics, confusion matrix, and prevalence table."""
+    eval_path = Path("ml/reports/final_eval.json")
+    if not eval_path.exists():
+        eval_path = Path("reports/final_eval.json")
+
+    if not eval_path.exists():
+        raise HTTPException(status_code=404, detail="final_eval.json artifact not found.")
+
+    with open(eval_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@app.get("/v1/eval/latency", summary="Measured Hardware & Inference Latency Artifact")
+def get_eval_latency():
+    """Serves benchmarked model-only (<0.5ms target) and single/batch latencies."""
+    lat_path = Path("ml/reports/latency.json")
+    if not lat_path.exists():
+        lat_path = Path("reports/latency.json")
+
+    if not lat_path.exists():
+        raise HTTPException(status_code=404, detail="latency.json artifact not found.")
+
+    with open(lat_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+

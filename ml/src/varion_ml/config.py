@@ -24,10 +24,14 @@ def load_config(config_name_or_path: str = "base.yaml") -> dict[str, Any]:
     Load a configuration file, resolving `inherits` if present.
     If only a profile name (e.g. 'smoke') is given, resolves from ml/configs/<profile>.yaml.
     """
-    config_dir = Path("ml/configs")
-    if not config_dir.exists():
-        # Fallback if running from within ml/
-        config_dir = Path("configs")
+    pkg_ml_dir = Path(__file__).resolve().parents[2]
+    candidates = [
+        Path("ml/configs"),
+        Path("configs"),
+        pkg_ml_dir / "configs",
+        Path("../..") / "ml" / "configs",
+    ]
+    config_dir = next((c for c in candidates if c.exists()), pkg_ml_dir / "configs")
 
     if not config_name_or_path.endswith(".yaml") and not config_name_or_path.endswith(
         ".yml"

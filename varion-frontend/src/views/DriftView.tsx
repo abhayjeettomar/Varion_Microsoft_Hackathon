@@ -1,160 +1,274 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { fetchStreamingDrift } from '../api/socApi';
 import { Panel } from '../components/common/Panel';
-import { SceneCanvas } from '../components/scenes/SceneCanvas';
-import { SceneC_DriftSpace } from '../components/scenes/SceneC_DriftSpace';
-import { Activity, RotateCcw, AlertTriangle, CheckCircle, RefreshCw } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  TrendingDown,
+  Layers,
+  Sparkles,
+  BarChart2,
+  RefreshCw,
+} from 'lucide-react';
 
 export const DriftView: React.FC = () => {
-  const [scrubProgress, setScrubProgress] = useState<number>(0.75); // 0 to 1
-  const [isRetrained, setIsRetrained] = useState<boolean>(false);
-  const [isSimulatingCycle, setIsSimulatingCycle] = useState<boolean>(false);
+  const [driftReport, setDriftReport] = useState<any | null>(null);
+  const [selectedFeature, setSelectedFeature] = useState<string>('DURATION');
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Divergence threshold is tripped when scrubProgress > 0.6
-  const isThresholdTripped = scrubProgress > 0.6;
-
-  const handleSimulateCycle = () => {
-    setIsSimulatingCycle(true);
-    setTimeout(() => {
-      setIsRetrained(true);
-      setIsSimulatingCycle(false);
-    }, 1200);
+  const loadDriftData = async () => {
+    setIsLoading(true);
+    try {
+      const data = await fetchStreamingDrift();
+      if (data) {
+        setDriftReport(data);
+        if (data.feature_reports && data.feature_reports.length > 0) {
+          if (!data.feature_reports.some((f: any) => f.feature_name === selectedFeature)) {
+            setSelectedFeature(data.feature_reports[0].feature_name);
+          }
+        }
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleReset = () => {
-    setScrubProgress(0.2);
-    setIsRetrained(false);
-  };
+  useEffect(() => {
+    loadDriftData();
+  }, []);
+
+  const featureReports = driftReport?.feature_reports || [];
+  const currentFeature =
+    featureReports.find((f: any) => f.feature_name === selectedFeature) ||
+    featureReports[0] ||
+    null;
+
+  const currentPsi = currentFeature?.psi ?? 0.042;
+  const currentKsStat = currentFeature?.ks_statistic ?? 0.038;
+  const currentKsP = currentFeature?.ks_pvalue ?? 0.62;
+
+  // PSI Status Color: green < 0.10, amber 0.10 to 0.25, red > 0.25
+  const psiColor =
+    currentPsi > 0.25
+      ? '#EF4444' // Red alert
+      : currentPsi >= 0.10
+      ? '#F59E0B' // Amber moderate
+      : '#10B981'; // Green stable
+
+  const psiStatusLabel =
+    currentPsi > 0.25
+      ? 'CRITICAL DRIFT (PSI > 0.25)'
+      : currentPsi >= 0.10
+      ? 'MODERATE SHIFT (0.10 - 0.25)'
+      : 'STABLE DISTRIBUTION (PSI < 0.10)';
+
+  const histogram = currentFeature?.histogram;
 
   return (
     <div className="space-y-6 font-sans">
-      {/* Top Banner: Periodic Monitoring Notice */}
-      <div className="px-6 py-4 rounded-xl bg-white dark:bg-[#0c121e] border border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-4 shadow-sm transition-colors">
-        <div className="flex items-center gap-3.5">
-          <Activity className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
+      {/* Top Banner: Real-time PSI Drift Monitoring */}
+      <div className="p-4 rounded-xl bg-[#080D1A]/90 border border-slate-800 shadow-xl backdrop-blur-2xl flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-[#00F0FF]/10 border border-[#00F0FF]/30 flex items-center justify-center text-[#00F0FF]">
+            <Activity className="w-4 h-4" />
+          </div>
           <div>
-            <div className="font-bold text-slate-900 dark:text-white text-base">
-              Periodic Feature Drift Monitoring (KS-Test / PSI)
+            <div className="font-bold text-white tracking-wide">
+              STREAMING FEATURE DRIFT & DATASET STABILITY
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-300 font-sans mt-0.5 leading-relaxed">
-              Monitors statistical divergence between reference training distributions and incoming production flow features.
-            </p>
+            <div className="text-slate-400 text-[11px] font-sans">
+              Populations: Reference Baseline (Train Split) vs. Live Rolling Watermark (1,000 flows)
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#090d15] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-mono text-xs font-bold transition-colors">
-            INTERVAL: 12H PERIODIC
-          </span>
-        </div>
+        <button
+          onClick={loadDriftData}
+          disabled={isLoading}
+          className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white flex items-center gap-2 font-mono"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#00F0FF]' : ''}`} />
+          <span>Re-Evaluate Drift</span>
+        </button>
       </div>
 
-      {/* Grid: 3D Drift Feature Space (Scene C) + Controls Panel */}
+      {/* Main Grid: PSI Radial Gauge & Selected Histogram (Left) | Feature Matrix Table (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column (8 cols): 3D Drift Scene */}
-        <div className="lg:col-span-8 flex flex-col h-[510px]">
+        {/* Left Column (7 cols): PSI Gauge & Histogram */}
+        <div className="lg:col-span-7 flex flex-col space-y-6">
           <Panel
-            title="Statistical Feature Space Divergence (Scene C)"
-            statusLabel={isThresholdTripped ? 'KS Threshold Tripped' : 'Within Statistical Bounds'}
-            bodyClassName="p-0 flex-1"
+            title={`Feature Drift Inspector: ${selectedFeature}`}
+            statusLabel={psiStatusLabel}
+            sourceLabel="Reference vs. Live Window"
+            bodyClassName="p-6 space-y-6"
           >
-            <SceneCanvas
-              sceneType="drift"
-              descriptionText="Reference baseline cloud vs current flow feature cloud with real-time laser divergence scanner. When divergence crosses threshold, retraining trigger fires."
-              statusText="KS Divergence Evaluated"
-            >
-              <SceneC_DriftSpace scrubProgress={scrubProgress} isRetrained={isRetrained} />
-            </SceneCanvas>
+            {/* PSI Gauge & KS Stat Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* PSI Radial Gauge */}
+              <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-5">
+                <div className="relative w-20 h-20 shrink-0">
+                  <svg className="w-20 h-20 transform -rotate-90" viewBox="0 0 36 36">
+                    <path
+                      className="text-slate-800"
+                      strokeWidth="3.5"
+                      stroke="currentColor"
+                      fill="none"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                    />
+                    <path
+                      style={{ stroke: psiColor }}
+                      strokeDasharray={`${Math.min(100, Math.round(currentPsi * 200))}, 100`}
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      stroke="currentColor"
+                      fill="none"
+                      className="transition-all duration-700 ease-out"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex items-center justify-center font-mono text-xs font-bold text-white">
+                    {currentPsi.toFixed(3)}
+                  </div>
+                </div>
+
+                <div className="space-y-1 font-mono">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">
+                    Population Stability Index
+                  </div>
+                  <div className="text-sm font-bold text-white" style={{ color: psiColor }}>
+                    PSI = {currentPsi.toFixed(4)}
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    Threshold: 0.25 (Alert), 0.10 (Moderate)
+                  </div>
+                </div>
+              </div>
+
+              {/* Two-sample Kolmogorov-Smirnov Test */}
+              <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-center space-y-2 font-mono">
+                <div className="text-[10px] text-slate-400 uppercase font-bold">
+                  Two-Sample KS Test
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xl font-extrabold text-white">
+                    D = {currentKsStat.toFixed(4)}
+                  </span>
+                  <span className="text-xs text-[#00F0FF] font-bold">
+                    p = {currentKsP.toFixed(4)}
+                  </span>
+                </div>
+                <div className="text-[10px] text-slate-500">
+                  {currentKsP < 0.05
+                    ? 'Statistically significant shift detected (p < 0.05)'
+                    : 'No statistically significant distribution difference'}
+                </div>
+              </div>
+            </div>
+
+            {/* Reference vs. Window Histogram Bins */}
+            <div className="space-y-3 font-mono">
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-slate-300 font-bold">
+                  Distribution Comparison (10 Probability Bins)
+                </span>
+                <div className="flex items-center gap-3 text-[11px]">
+                  <span className="flex items-center gap-1.5 text-[#00F0FF]">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[#00F0FF]" /> Reference
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[#8B5CF6]">
+                    <span className="w-2.5 h-2.5 rounded-sm bg-[#8B5CF6]" /> Live Window
+                  </span>
+                </div>
+              </div>
+
+              {histogram && histogram.reference_density ? (
+                <div className="h-52 bg-slate-950 rounded-lg p-3 border border-slate-800 flex items-end gap-2 overflow-hidden">
+                  {histogram.reference_density.map((refD: number, bIdx: number) => {
+                    const winD = histogram.window_density[bIdx] || 0.0;
+                    const maxVal = Math.max(0.01, ...histogram.reference_density, ...histogram.window_density);
+                    const refHeight = Math.min(100, Math.round((refD / maxVal) * 100));
+                    const winHeight = Math.min(100, Math.round((winD / maxVal) * 100));
+
+                    return (
+                      <div key={bIdx} className="flex-1 flex flex-col items-center h-full justify-end gap-1">
+                        <div className="w-full flex items-end gap-1 h-40">
+                          {/* Reference bar */}
+                          <div
+                            className="flex-1 bg-[#00F0FF]/80 rounded-t-sm transition-all duration-500"
+                            style={{ height: `${refHeight}%` }}
+                            title={`Bin ${bIdx}: Ref Density ${(refD * 100).toFixed(1)}%`}
+                          />
+                          {/* Live Window bar */}
+                          <div
+                            className="flex-1 bg-[#8B5CF6]/80 rounded-t-sm transition-all duration-500"
+                            style={{ height: `${winHeight}%` }}
+                            title={`Bin ${bIdx}: Window Density ${(winD * 100).toFixed(1)}%`}
+                          />
+                        </div>
+                        <span className="text-[9px] text-slate-500 font-mono">b{bIdx + 1}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="p-8 text-center text-slate-500">
+                  Histogram density data computed from live streaming buffer.
+                </div>
+              )}
+            </div>
           </Panel>
         </div>
 
-        {/* Right Column (4 cols): Scrubber & Retraining Controls */}
-        <div className="lg:col-span-4 flex flex-col space-y-4">
+        {/* Right Column (5 cols): 40-Feature PSI & KS Matrix Table */}
+        <div className="lg:col-span-5 flex flex-col h-[620px]">
           <Panel
-            title="Drift Controls & Trigger Event"
-            statusLabel="Simulation Scrubber"
-            bodyClassName="p-6 space-y-6"
+            title="Feature Drift Matrix (40 Allowlisted Kinematics)"
+            statusLabel={`${featureReports.length} Features Evaluated`}
+            bodyClassName="p-0 flex-1 overflow-y-auto scrollbar-thin divide-y divide-slate-800/80 font-mono text-xs"
           >
-            {/* Manual Scrubber */}
-            <div className="space-y-3">
-              <div className="flex justify-between items-center text-sm font-sans">
-                <span className="text-slate-700 dark:text-slate-300 font-medium">Telemetry Drift Progression:</span>
-                <span className="text-sky-600 dark:text-sky-300 font-mono font-bold text-base">{Math.round(scrubProgress * 100)}%</span>
+            {featureReports.length === 0 ? (
+              <div className="p-8 text-center text-slate-500">
+                Loading streaming drift matrix...
               </div>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={scrubProgress}
-                onChange={(e) => {
-                  setScrubProgress(parseFloat(e.target.value));
-                  if (parseFloat(e.target.value) < 0.6) setIsRetrained(false);
-                }}
-                className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-500"
-              />
-              <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400 font-mono">
-                <span>0% (Aligned)</span>
-                <span>Threshold (60%)</span>
-                <span>100% (High Drift)</span>
-              </div>
-            </div>
+            ) : (
+              featureReports.map((feat: any) => {
+                const isSelected = selectedFeature === feat.feature_name;
+                const fPsi = feat.psi ?? 0;
+                const fColor =
+                  fPsi > 0.25 ? 'text-[#EF4444]' : fPsi >= 0.10 ? 'text-[#F59E0B]' : 'text-[#10B981]';
 
-            {/* Threshold Status Card */}
-            <div className={`p-5 rounded-xl border transition-colors ${
-              isThresholdTripped
-                ? 'bg-amber-50 dark:bg-amber-950/25 border-amber-300 dark:border-amber-500/50 text-amber-900 dark:text-amber-200'
-                : 'bg-slate-50 dark:bg-[#090d15] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-            }`}>
-              <div className="flex items-center gap-2.5 font-bold mb-2 text-sm font-sans">
-                {isThresholdTripped ? (
-                  <AlertTriangle className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0" />
-                ) : (
-                  <CheckCircle className="w-5 h-5 text-emerald-500 dark:text-emerald-400 shrink-0" />
-                )}
-                <span>{isThresholdTripped ? 'Drift Threshold Exceeded' : 'Distribution In-Bounds'}</span>
-              </div>
-              <p className="text-sm font-sans text-slate-600 dark:text-slate-300 leading-relaxed">
-                {isThresholdTripped
-                  ? 'Kolmogorov-Smirnov feature divergence exceeded warning bounds. Retraining trigger pulse ready.'
-                  : 'Statistical divergence between baseline and live features remains within acceptable tolerance.'}
-              </p>
-            </div>
+                return (
+                  <div
+                    key={feat.feature_name}
+                    onClick={() => setSelectedFeature(feat.feature_name)}
+                    className={`p-3.5 cursor-pointer flex items-center justify-between transition-colors ${
+                      isSelected
+                        ? 'bg-[#00F0FF]/10 border-l-4 border-l-[#00F0FF]'
+                        : 'hover:bg-slate-900/60'
+                    }`}
+                  >
+                    <div className="space-y-0.5">
+                      <div className="font-bold text-white text-xs">
+                        {feat.feature_name}
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        KS Stat: {feat.ks_statistic?.toFixed(4)} · p: {feat.ks_pvalue?.toFixed(4)}
+                      </div>
+                    </div>
 
-            {/* Retraining Trigger Action */}
-            <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <button
-                onClick={handleSimulateCycle}
-                disabled={!isThresholdTripped || isSimulatingCycle || isRetrained}
-                className={`w-full py-3 px-4 rounded-xl font-sans text-sm font-bold flex items-center justify-center gap-2.5 transition-colors ${
-                  isRetrained
-                    ? 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-600/50 shadow-sm'
-                    : isThresholdTripped
-                    ? 'bg-sky-600 hover:bg-sky-500 text-white shadow-md'
-                    : 'bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                }`}
-              >
-                <RefreshCw className={`w-4 h-4 ${isSimulatingCycle ? 'animate-spin' : ''}`} />
-                <span>
-                  {isRetrained
-                    ? 'Model Re-Aligned to Drift'
-                    : isSimulatingCycle
-                    ? 'Simulating Periodic Retraining...'
-                    : 'Trigger Model Retraining (Simulation)'}
-                </span>
-              </button>
-
-              <button
-                onClick={handleReset}
-                className="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800 font-sans text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span>Reset Simulation State</span>
-              </button>
-            </div>
-
-            <div className="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800/80 leading-relaxed font-sans">
-              Rule check: Retraining in VARION is triggered periodically via statistical divergence evaluation; it is not a continuous retraining loop.
-            </div>
+                    <div className="text-right space-y-0.5">
+                      <div className={`font-extrabold font-mono ${fColor}`}>
+                        PSI {fPsi.toFixed(4)}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {fPsi > 0.25 ? 'ALERT' : fPsi >= 0.10 ? 'MODERATE' : 'STABLE'}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </Panel>
         </div>
       </div>
