@@ -164,3 +164,35 @@
   background: #00F0FF;
   box-shadow: 0 0 8px #00F0FF;
 }
+
+/* GPU-Accelerated Fiber Optic Flow Pulse (Zero DOM/Layout repaints) */
+@keyframes flowPulse {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-flow-pulse {
+  animation: flowPulse 1.8s linear infinite;
+}
+
+.animate-flow-pulse-fast {
+  animation: flowPulse 0.9s linear infinite;
+}
+
+@keyframes attackPulse {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-attack-pulse {
+  animation: attackPulse 0.8s linear infinite;
+}
+

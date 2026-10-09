@@ -71,6 +71,7 @@ export const PipelineView: React.FC = () => {
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   const loadData = async () => {
+    if (typeof document !== 'undefined' && document.hidden) return;
     try {
       const res = await fetchPipelineStages();
       if (res && res.stages) {
@@ -86,7 +87,7 @@ export const PipelineView: React.FC = () => {
 
   useEffect(() => {
     loadData();
-    const interval = setInterval(loadData, 3000);
+    const interval = setInterval(loadData, 8000);
     return () => clearInterval(interval);
   }, []);
 

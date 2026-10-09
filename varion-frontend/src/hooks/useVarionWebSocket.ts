@@ -58,6 +58,8 @@ export function useVarionWebSocket() {
   const telemetryWsRef = useRef<WebSocket | null>(null);
   const incidentsWsRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<any>(null);
+  const lastMetricsUpdateRef = useRef<number>(0);
+  const lastEventsUpdateRef = useRef<number>(0);
 
   const connect = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -76,19 +78,24 @@ export function useVarionWebSocket() {
 
       telWs.onmessage = (event) => {
         try {
+          if (typeof document !== 'undefined' && document.hidden) return;
           const msg = JSON.parse(event.data);
+          const now = performance.now();
+
           if (msg.type === 'telemetry_batch') {
-            if (msg.metrics) {
+            if (msg.metrics && now - lastMetricsUpdateRef.current > 500) {
+              lastMetricsUpdateRef.current = now;
               setMetrics({
                 throughput_eps: msg.metrics.throughput_eps ?? 0,
                 latency_p50_ms: msg.metrics.latency_p50_ms ?? 0.24,
                 latency_p95_ms: msg.metrics.latency_p95_ms ?? 0.46,
               });
             }
-            if (Array.isArray(msg.events) && msg.events.length > 0) {
+            if (Array.isArray(msg.events) && msg.events.length > 0 && now - lastEventsUpdateRef.current > 1000) {
+              lastEventsUpdateRef.current = now;
               setTelemetryEvents((prev) => {
                 const combined = [...msg.events, ...prev];
-                return combined.slice(0, 500); // keep max 500 recent items in memory
+                return combined.slice(0, 100);
               });
             }
           } else if (msg.type === 'connection_established' && msg.initial_metrics) {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   fetchDashboardSummary,
   fetchIncidents,
@@ -23,7 +23,8 @@ import {
   Target,
   Server,
   RefreshCw,
-  SlidersHorizontal
+  Search,
+  Filter
 } from 'lucide-react';
 
 interface OverviewViewProps {
@@ -31,18 +32,16 @@ interface OverviewViewProps {
 }
 
 export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }) => {
-  // Only subscribe to metrics (not telemetryEvents to prevent heavy re-renders)
   const { metrics } = useVarionWebSocket();
 
   const [incidents, setIncidents] = useState<IncidentItem[]>([]);
   const [pipelineData, setPipelineData] = useState<any | null>(null);
   const [dashboardSummary, setDashboardSummary] = useState<any | null>(null);
-  const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     if (typeof document !== 'undefined' && document.hidden) return;
     setIsRefreshing(true);
     try {
@@ -59,14 +58,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
     } finally {
       setIsRefreshing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadData();
-    // 8-second gentle polling interval (with visibility awareness)
-    const timer = setInterval(loadData, 8000);
+    // Gentle 10s background sync
+    const timer = setInterval(loadData, 10000);
     return () => clearInterval(timer);
-  }, []);
+  }, [loadData]);
 
   const handleDirectStatus = async (inc: IncidentItem, targetStatus: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -87,7 +86,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
     }
   };
 
-  // Derive composite risk from active incidents or summary
+  // Derive composite risk index
   const rawRisk = dashboardSummary?.critical_alerts
     ? Math.min(100, dashboardSummary.critical_alerts * 25 + 35)
     : incidents.length > 0
@@ -99,9 +98,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
   const currentEps = metrics.throughput_eps > 0 ? metrics.throughput_eps : 48.5;
   const currentP50 = metrics.latency_p50_ms > 0 ? metrics.latency_p50_ms : 0.2364;
 
-  const dlqRejectedCount =
-    pipelineData?.zero_loss_accounting?.dlq_rejected ?? 0;
-
   // Filtered incidents
   const filteredIncidents = incidents.filter(
     (inc) => severityFilter === 'ALL' || inc.severity === severityFilter
@@ -109,7 +105,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
 
   return (
     <div className="space-y-6 font-sans">
-      {/* 1. Modern KPI Metric Cards (Clean, Linear/Vercel Aesthetic) */}
+      {/* 1. Ultra-Clean KPI Metrics (Linear/Vercel Aesthetic) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Composite Risk */}
         <div className="p-5 rounded-2xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700 transition-all flex flex-col justify-between">
@@ -120,7 +116,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
             </span>
             <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium ${
               rawRisk > 70 
-                ? 'bg-rose-950/60 text-rose-400 border border-rose-800/40' 
+                ? 'bg-rose-950/60 text-rose-300 border border-rose-800/40' 
                 : 'bg-emerald-950/40 text-emerald-400 border border-emerald-800/40'
             }`}>
               {rawRisk > 70 ? 'Threat Active' : 'Nominal Level'}
@@ -134,22 +130,22 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
               </span>
               <span className="text-xs text-slate-400 font-medium">/ 100</span>
             </div>
-            {/* Subtle Progress Bar */}
+            {/* Smooth Progress Bar */}
             <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
               <div 
-                className={`h-full rounded-full transition-all duration-500 ${
+                className={`h-full rounded-full transition-all duration-700 ease-out ${
                   rawRisk > 70 ? 'bg-rose-500' : 'bg-cyan-400'
                 }`}
                 style={{ width: `${Math.max(5, rawRisk)}%` }}
               />
             </div>
             <p className="text-xs text-slate-400">
-              P · Anomaly · Severity weighted risk index
+              Anomaly score · Severity weighted index
             </p>
           </div>
         </div>
 
-        {/* Card 2: Telemetry Ingestion */}
+        {/* Card 2: Telemetry Ingestion Velocity */}
         <div className="p-5 rounded-2xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700 transition-all flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs text-slate-400 font-medium flex items-center gap-2">
@@ -177,7 +173,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
           </div>
         </div>
 
-        {/* Card 3: Model Execution Latency */}
+        {/* Card 3: Hot-Path Decision Latency */}
         <div className="p-5 rounded-2xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700 transition-all flex flex-col justify-between">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs text-slate-400 font-medium flex items-center gap-2">
@@ -232,24 +228,24 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
         </div>
       </div>
 
-      {/* 2. Middle Grid: Network Host Topology + Active Incident Triage */}
+      {/* 2. Middle Grid: Interactive Network Threat Topology + Clean Incident Queue */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left (7 cols): Network Host Topology Canvas */}
+        {/* Left (7 cols): Network Threat Topology Canvas */}
         <div className="lg:col-span-7 flex flex-col h-[520px]">
           <Panel
-            title="Network Host Topology"
-            statusLabel="Live Visualizer"
-            sourceLabel="SECTOR-01 // HOST-GRAPH"
+            title="Interactive Network Topology"
+            statusLabel="Live Telemetry"
+            sourceLabel="HOST-GRAPH // 120 FPS"
             bodyClassName="p-0 flex-1 relative"
           >
             <SceneCanvas
               sceneType="topology"
               descriptionText="Interactive Host Node Map: Click hosts to view IP coordinates, zone segmentation, and active alerts."
-              statusText="120 FPS Fast Vector Engine"
+              statusText="Hardware-Accelerated"
+              onSelectNode={(alertId) => onNavigateToAlerts(alertId)}
             >
               <SceneA_ThreatTopology
                 activeFilter={severityFilter}
-                selectedAlertId={selectedIncidentId}
                 onSelectAlert={(id) => {
                   soundDesign.playClick();
                   onNavigateToAlerts(id);
@@ -259,10 +255,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
           </Panel>
         </div>
 
-        {/* Right (5 cols): Active Security Incidents */}
+        {/* Right (5 cols): Incident Triage Center (Clean, Uncluttered) */}
         <div className="lg:col-span-5 flex flex-col h-[520px]">
           <Panel
-            title="Correlated Incidents"
+            title="Security Incidents"
             statusLabel={`${filteredIncidents.length} Active`}
             actions={
               <button
@@ -292,7 +288,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
               ))}
             </div>
 
-            {/* Scrollable Incident Matrix */}
+            {/* Scrollable Incident Stream */}
             <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
               {filteredIncidents.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-slate-400 text-xs text-center p-6 space-y-2">
@@ -343,7 +339,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
                           </span>
                         </div>
 
-                        {/* Clean Action Buttons */}
+                        {/* Clean Direct Actions */}
                         <div className="flex items-center gap-1.5">
                           {inc.status === 'OPEN' && (
                             <button
@@ -383,7 +379,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
         </div>
       </div>
 
-      {/* 3. Microservice & Pipeline Health Status (Clean 4 Cards) */}
+      {/* 3. Sensor & Microservice Health Status (Modern 4 Cards) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Node 1: Zeek */}
         <div className="p-4 rounded-xl bg-slate-900/30 border border-slate-800 flex items-center gap-3">
@@ -420,7 +416,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onNavigateToAlerts }
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-white">XGBoost ML Microservice</span>
+              <span className="text-xs font-semibold text-white">XGBoost ML Engine</span>
               <span className="text-[10px] text-emerald-400 font-medium">:8001 Online</span>
             </div>
             <p className="text-[11px] text-slate-400">Calibrated probabilities & SHAP</p>
